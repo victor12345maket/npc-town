@@ -3,28 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NPC Town — MMORPG Social Pixel Art</title>
+  <title>NPC Town — Pixel Art 64x64 Social MMORPG</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app">
     <header class="topbar">
-      <div class="brand">🏮 <strong>NPC Town</strong> <span class="badge" id="netBadge">Modo Solo (16 Vecinos AI)</span></div>
+      <div class="brand">
+        🏮 <strong>NPC Town</strong>
+        <span class="badge" id="netBadge">Modo Solo (14 Empresas)</span>
+        <span class="badge" id="coinBadge" style="background:#78350f;border-color:#facc15;color:#fef08a;">💰 $500</span>
+      </div>
       <div class="controls-bar">
         <input type="text" id="nameInput" maxlength="14" placeholder="Tu nombre..." />
         <button id="btnAvatar" class="btn purple">🎨 Avatar [P]</button>
-        <button id="btnPose" class="btn green">🪑 Pose [E]</button>
-        <button id="btnItem" class="btn blue">☕ Objeto [G]</button>
+        <button id="btnHouse" class="btn green">🏠 Mi Casa [H]</button>
+        <button id="btnBuild" class="btn blue">🪑 Muebles/Tienda [B]</button>
         <button id="btnDoor" class="btn amber">🚪 Entrar/Salir [R]</button>
       </div>
     </header>
 
     <main class="stage">
-      <canvas id="gameCanvas" width="640" height="360"></canvas>
+      <canvas id="gameCanvas" width="768" height="432"></canvas>
     </main>
 
     <footer class="chatbar">
-      <input type="text" id="chatInput" maxlength="65" placeholder="Escribe un mensaje en el chat de NPC Town y pulsa Enter..." />
+      <input type="text" id="chatInput" maxlength="70" placeholder="Escribe en el chat de NPC Town y pulsa Enter..." />
       <button id="btnSend" class="btn amber">Enviar 💬</button>
     </footer>
   </div>

@@ -1,4 +1,4 @@
-const canvas = document.getElementById("gameCanvas");
+  const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const W = 768, H = 432;
 ctx.imageSmoothingEnabled = false;
@@ -232,6 +232,16 @@ function loop() {
     }
   }
 
+  // Sincronizar posición en la nube / local aunque estés dentro de casa
+  if (Math.round(state.t * 20) % 6 === 0 && window.npcOnline) {
+    window.npcOnline.enviarEstado({
+      id: myId, nom: myName, x: state.px, y: state.py, z: state.pz,
+      dir: state.dir, walk: state.walk, av: state.av,
+      pose: state.pose, cara: state.cara, item: state.item,
+      msg: state.msgT > 0 ? state.msg : ""
+    });
+  }
+
   if (state.interior && !state.editor) {
     const loc = state.interior;
     if (!state.modoTienda) {
@@ -336,14 +346,18 @@ function loop() {
     if (state.pz > 0 || state.vz > 0) { state.pz += state.vz; state.vz -= 0.38; if (state.pz <= 0) { state.pz = 0; state.vz = 0; } }
 
     const ahora = Date.now();
-    remotos.forEach((val, id) => { if (ahora - val.ts > 3500) remotos.delete(id); });
-    if (net && Math.round(state.t * 20) % 3 === 0) {
-      net.postMessage({ id: myId, nom: myName, x: state.px, y: state.py, z: state.pz, dir: state.dir, walk: state.walk, av: state.av, pose: state.pose, cara: state.cara, item: state.item, msg: state.msgT > 0 ? state.msg : "" });
-    }
-    const realesOnline = 1 + remotos.size;
-    netBadge.textContent = realesOnline === 1 ? "Modo Solo (14 Empresas)" : `Online: ${realesOnline} Jugadores`;
+    remotos.forEach((val, id) => { if (ahora - val.ts > 6000) remotos.delete(id); });
 
-    npcs.forEach(n => {
+    // Relleno automático de NPCs hasta completar 11 personajes en la ciudad
+    const realesOnline = 1 + remotos.size;
+    const npcsNecesarios = Math.max(0, 11 - realesOnline);
+    const npcsActivos = npcs.slice(0, npcsNecesarios);
+
+    netBadge.textContent = realesOnline === 1
+      ? `Modo Solo (${npcsActivos.length} NPCs)`
+      : `Online: ${realesOnline} Jugadores + ${npcsActivos.length} NPCs`;
+
+    npcsActivos.forEach(n => {
       if (n.chatT > 0) n.chatT--;
       n.x += n.vx;
       if (n.x < 380 || n.x > 2300 || bloq(n.x, n.y)) n.vx *= -1;
@@ -407,7 +421,7 @@ function loop() {
       }});
     });
 
-    npcs.forEach(n => {
+    npcsActivos.forEach(n => {
       if (Math.abs(n.x - state.px) <= 460 && Math.abs(n.y - state.py) <= 320) {
         ent.push({ y: n.y, fn: () => drawHumano64(ctx, Math.round(n.x - cx), Math.round(n.y - cy), Math.round(n.y - cy), 0, n.dir, state.t * 4, n.av, n.nom, n.chatT > 0 ? n.chat : "", n.pose, n.cara, n.item, true, 1) });
       }

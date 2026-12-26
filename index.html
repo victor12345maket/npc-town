@@ -2,8 +2,10 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NPC Town — Pixel Art 64x64 Social MMORPG</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#92400e" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -11,7 +13,7 @@
     <header class="topbar">
       <div class="brand">
         🏮 <strong>NPC Town</strong>
-        <span class="badge" id="netBadge">Modo Solo (14 Empresas)</span>
+        <span class="badge" id="netBadge">Modo Solo (10 NPCs)</span>
         <span class="badge" id="coinBadge" style="background:#78350f;border-color:#facc15;color:#fef08a;">💰 $500</span>
       </div>
       <div class="controls-bar">
@@ -27,12 +29,30 @@
       <canvas id="gameCanvas" width="768" height="432"></canvas>
     </main>
 
+    <div class="touch-pad">
+      <div class="dpad">
+        <div></div><button class="tbtn" data-k="ArrowUp">▲</button><div></div>
+        <button class="tbtn" data-k="ArrowLeft">◀</button>
+        <button class="tbtn" data-k="ArrowDown">▼</button>
+        <button class="tbtn" data-k="ArrowRight">▶</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="tbtn" style="width:68px;font-size:12px;" data-k=" ">Saltar</button>
+        <button class="tbtn" style="width:68px;font-size:12px;" data-k="f">Hablar</button>
+      </div>
+    </div>
+
     <footer class="chatbar">
       <input type="text" id="chatInput" maxlength="70" placeholder="Escribe en el chat de NPC Town y pulsa Enter..." />
       <button id="btnSend" class="btn amber">Enviar 💬</button>
     </footer>
   </div>
+
   <script src="data.js"></script>
+  <script src="render.js"></script>
   <script src="game.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");
+  </script>
 </body>
 </html>

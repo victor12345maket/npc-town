@@ -63,6 +63,7 @@ input {
 .blue { background: #0369a1; }
 .amber { background: #b45309; }
 .stage {
+  position: relative;
   background: #0f0c0a;
   display: flex;
   justify-content: center;
@@ -75,6 +76,40 @@ canvas {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 12, 10, 0.92);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  z-index: 10;
+}
+.overlay.hidden { display: none; }
+.menu-box {
+  background: #231c18;
+  border: 2px solid #facc15;
+  border-radius: 12px;
+  padding: 14px;
+  width: 100%;
+  max-width: 680px;
+}
+.menu-box h2 { text-align: center; color: #fef08a; font-size: 18px; margin-bottom: 10px; }
+.menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.menu-col { background: #1a1411; border: 1px solid #78350f; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.menu-col h3 { font-size: 13px; color: #fde68a; }
+#previewCanvas { width: 110px; height: 100px; margin: 0 auto; background: #c4a484; border-radius: 8px; border: 1px solid #b45309; }
+.av-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.av-btns button { background: #29211d; border: 1px solid #92400e; color: #fef3c7; font-size: 11px; padding: 4px; border-radius: 6px; cursor: pointer; }
+.srv-list { max-height: 175px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 4px; }
+.srv-item {
+  display: flex; justify-content: space-between; align-items: center;
+  background: #29211d; border: 1px solid #78350f; color: #fef3c7;
+  padding: 6px 10px; border-radius: 7px; font-size: 12px; cursor: pointer;
+}
+.srv-item.active { background: #14532d; border-color: #22c55e; color: #bbf7d0; font-weight: bold; }
+.play-big { width: 100%; padding: 10px; font-size: 14px; margin-top: auto; }
 .touch-pad {
   display: none;
   justify-content: space-between;
@@ -94,4 +129,5 @@ canvas {
 .tbtn:active { background: #b45309; }
 @media (pointer: coarse), (max-width: 768px) {
   .touch-pad { display: flex; }
+  .menu-grid { grid-template-columns: 1fr; }
 }

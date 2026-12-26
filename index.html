@@ -6,7 +6,7 @@
   <title>NPC Town — Pixel Art 64x64 Social MMORPG</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#92400e" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
   <div class="app">
@@ -24,10 +24,8 @@
         <button id="btnDoor" class="btn amber">🚪 Puerta [R]</button>
       </div>
     </header>
-
     <main class="stage">
       <canvas id="gameCanvas" width="768" height="432"></canvas>
-
       <div id="startOverlay" class="overlay">
         <div class="menu-box">
           <h2>🏮 Bienvenido a NPC Town</h2>
@@ -47,7 +45,6 @@
         </div>
       </div>
     </main>
-
     <div class="touch-pad">
       <div class="dpad">
         <div></div><button class="tbtn" data-k="ArrowUp">▲</button><div></div>
@@ -60,18 +57,14 @@
         <button class="tbtn" style="width:68px;font-size:12px;" data-k="f">Hablar</button>
       </div>
     </div>
-
     <footer class="chatbar">
-      <input type="text" id="chatInput" maxlength="70" placeholder="Di un nombre o 'todos' en el chat para hablar con ellos..." />
+      <input type="text" id="chatInput" maxlength="70" placeholder="Di un nombre, 'todos' o 'un número del 1 al 10'..." />
       <button id="btnSend" class="btn amber">Enviar 💬</button>
     </footer>
   </div>
-
-  <script src="data.js?v=4"></script>
-  <script src="render.js?v=4"></script>
-  <script src="game.js?v=4"></script>
-  <script>
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");
-  </script>
+  <script src="data.js?v=6"></script>
+  <script src="render.js?v=6"></script>
+  <script src="game.js?v=6"></script>
+  <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");</script>
 </body>
 </html>

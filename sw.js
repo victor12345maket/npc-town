@@ -1,4 +1,4 @@
-const CACHE = "npctown-v4";
+const CACHE = "npctown-v7";
 const ARCHIVOS = [
   "./",
   "./index.html",

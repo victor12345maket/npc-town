@@ -1,23 +1,3 @@
-// render.js — Sprites Pixel Art 64x64 nativos (nítidos en pantalla completa)
-
-function drawSpriteGrid(ctx, sx, sy, grid, mapaColores, espejo) {
-  const h = grid.length;
-  const w = grid[0].length;
-  const ox = Math.round(sx - w / 2);
-  const oy = Math.round(sy - h);
-  for (let y = 0; y < h; y++) {
-    const fila = grid[y];
-    for (let x = 0; x < w; x++) {
-      const ch = fila[espejo ? w - 1 - x : x];
-      const col = mapaColores[ch];
-      if (col) {
-        ctx.fillStyle = col;
-        ctx.fillRect(ox + x, oy + y, 1, 1);
-      }
-    }
-  }
-}
-
 function drawMuebleCasa(ctx, m) {
   const info = catalogoMuebles.find(c => c.id === m.id) || catalogoMuebles.at(0);
   const w = m.rot % 2 === 1 ? info.h : info.w;
@@ -72,6 +52,86 @@ function drawMuebleCasa(ctx, m) {
     px(4, 4, w - 8, 8, "#b45309"); px(3, h - 11, w - 6, 8, "#f8fafc");
     for (let tx = 6; tx < w - 8; tx += 5) px(tx, h - 11, 2, 4, "#334155");
   }
+}
+
+function drawInteriorTiendaHD(ctx, loc) {
+  const px = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
+
+  px(140, 70, 488, 75, loc.paredIn);
+  px(140, 132, 488, 13, "#78350f");
+  Array.of(175, 545).forEach(vx => {
+    px(vx, 84, 52, 40, "#451a03");
+    px(vx + 3, 87, 46, 34, "#bae6fd");
+    px(vx + 6, 90, 16, 12, "#e0f2fe");
+    px(vx + 25, 87, 2, 34, "#451a03");
+    px(vx + 3, 103, 46, 2, "#451a03");
+  });
+
+  px(140, 145, 488, 230, loc.pisoIn);
+  for (let fy = 145; fy < 375; fy += 24) {
+    for (let fx = 140; fx < 628; fx += 32) {
+      if (((fx + fy) / 8) % 2 === 0) px(fx, fy, 32, 24, "rgba(255,255,255,0.06)");
+      px(fx, fy, 32, 1, "rgba(0,0,0,0.14)");
+    }
+  }
+
+  px(320, 290, 128, 52, "rgba(255,255,255,0.15)");
+  px(324, 294, 120, 44, loc.cartelBg);
+
+  Array.of(162, 502).forEach(sx => {
+    px(sx, 118, 104, 48, "#451a03");
+    px(sx + 4, 122, 96, 18, "#291d12");
+    px(sx + 4, 144, 96, 18, "#291d12");
+    const coloresProd = loc.id === "panaderia" ? Array.of("#fbbf24", "#f59e0b", "#fb7185", "#fde047")
+      : loc.id === "floreria" ? Array.of("#f43f5e", "#ec4899", "#facc15", "#a855f7")
+      : loc.id === "cocacola" ? Array.of("#ef4444", "#dc2626", "#f87171", "#ffffff")
+      : loc.id === "pepsi" ? Array.of("#2563eb", "#0ea5e9", "#38bdf8", "#ffffff")
+      : Array.of("#38bdf8", "#4ade80", "#facc15", "#f472b6");
+    for (let i = 0; i < 6; i++) {
+      px(sx + 10 + i * 15, 126, 10, 12, coloresProd[i % 4]);
+      px(sx + 10 + i * 15, 148, 10, 12, coloresProd[(i + 1) % 4]);
+    }
+  });
+
+  px(155, 195, 56, 125, "#451a03");
+  px(158, 198, 50, 119, "#92400e");
+  px(162, 204, 42, 48, "#bae6fd");
+  px(162, 260, 42, 48, "#bae6fd");
+  for (let vy = 212; vy <= 292; vy += 24) {
+    px(168, vy, 12, 10, "#f59e0b");
+    px(185, vy, 12, 10, "#fb7185");
+  }
+
+  Array.of(215, 285).forEach(my => {
+    px(545, my, 48, 32, "#451a03");
+    px(548, my + 3, 42, 24, "#d97706");
+    px(554, my + 8, 10, 8, "#ffffff");
+    px(572, my + 10, 8, 8, "#fbbf24");
+    px(526, my + 8, 14, 16, "#78350f");
+  });
+
+  px(290, 212, 188, 28, "#451a03");
+  px(293, 214, 182, 10, "#f59e0b");
+  px(293, 224, 182, 14, "#92400e");
+  px(310, 198, 26, 16, "#334155");
+  px(314, 201, 18, 7, "#4ade80");
+  px(425, 200, 34, 14, "#e0f2fe");
+  px(430, 204, 10, 8, "#fbbf24");
+  px(444, 204, 10, 8, "#f43f5e");
+
+  Array.of(156, 594).forEach(pxX => {
+    px(pxX, 340, 18, 16, "#b45309");
+    px(pxX - 2, 324, 22, 18, "#16a34a");
+    px(pxX + 2, 318, 14, 10, "#4ade80");
+  });
+
+  ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2; ctx.strokeRect(140, 70, 488, 305);
+  px(254, 80, 260, 28, loc.cartelBg);
+  ctx.fillStyle = loc.cartelTxt; ctx.font = "bold 14px monospace";
+  ctx.fillText(loc.tit, 384 - loc.tit.length * 4.2, 99);
+  px(350, 342, 68, 30, "#dc2626");
+  ctx.fillStyle = "#fef08a"; ctx.font = "bold 9px monospace";
+  ctx.fillText("SALIDA ↓", 360, 360);
 }
 
 function drawEdificioHD(ctx, e, sx, sy) {
@@ -195,8 +255,23 @@ function drawFondoMundoHD(ctx, W, H, cx, cy, fuentes) {
   });
 }
 
-// Personaje Pixel Art 64x64 nativo (píxeles finos 1:1, curvas orgánicas, nítido en pantalla completa)
-function drawHumano64(ctx, sx, sy, sySuelo, z, dir, wph, avObj, nom, chatTxt, pose, cara, item, esBot, escala) {
+function dividirLineasChat(texto, maxChars) {
+  const palabras = texto.split(" ");
+  const lineas = Array.of();
+  let actual = "";
+  palabras.forEach(p => {
+    if ((actual + " " + p).trim().length <= maxChars) {
+      actual = (actual + " " + p).trim();
+    } else {
+      if (actual) lineas.push(actual);
+      actual = p;
+    }
+  });
+  if (actual) lineas.push(actual);
+  return lineas.slice(0, 3);
+}
+
+function drawHumano64(ctx, sx, sy, sySuelo, z, dir, wph, avObj, nom, chatTxt, pose, cara, item, esBot, escala, comiendo) {
   ctx.save();
   ctx.translate(sx, sy);
   if (escala !== 1) ctx.scale(escala, escala);
@@ -226,7 +301,6 @@ function drawHumano64(ctx, sx, sy, sySuelo, z, dir, wph, avObj, nom, chatTxt, po
     const so = pose === 1 ? 6 : 0;
     const by = -bob + so;
 
-    // Piernas estilizadas y zapatillas con suela blanca
     if (pose === 0) {
       px(-8, -15 + paso, 6, 15, "#334155"); px(-7, -15 + paso, 4, 10, cPant);
       px(-8, -5 + paso, 6, 3, "#475569"); px(-8, -2 + paso, 6, 2, "#f8fafc");
@@ -237,48 +311,47 @@ function drawHumano64(ctx, sx, sy, sySuelo, z, dir, wph, avObj, nom, chatTxt, po
       px(lx, -7, 11, 7, "#334155"); px(lx + 1, -6, 6, 4, cPant); px(dir > 0 ? 11 : -15, -6, 4, 4, "#f8fafc");
     }
 
-    // Torso anatómico con hombros redondeados, cuello y cinturón
     px(-9, -31 + by, 18, 17, ropa.sombra);
     px(-10, -29 + by, 20, 13, ropa.sombra);
     px(-8, -30 + by, 16, 14, ropa.base);
     px(-7, -30 + by, 14, 2, ropa.luz);
-    px(-8, -17 + by, 16, 2, "#451a03"); // Cinturón
-    px(-3, -32 + by, 6, 3, piel.sombra); // Cuello
-    px(-2, -31 + by, 4, 3, "#ffffff");   // Cuello camisa
+    px(-8, -17 + by, 16, 2, "#451a03");
+    px(-3, -32 + by, 6, 3, piel.sombra);
+    px(-2, -31 + by, 4, 3, "#ffffff");
 
-    // Brazos articulados con mangas y manos
     const sw = pose === 0 ? -paso : 0;
     px(-13, -29 + by + sw, 4, 13, ropa.sombra); px(-12, -28 + by + sw, 2, 6, ropa.base);
     px(-12, -22 + by + sw, 2, 5, piel.base);
     px(9, -29 + by - sw, 4, 13, ropa.sombra); px(10, -28 + by - sw, 2, 6, ropa.base);
     px(10, -22 + by - sw, 2, 5, piel.base);
 
-    // Cabeza ovalada 64x64 pixel a pixel (curva suave en frente, mejillas y mentón)
     px(-9, -55 + by, 18, 22, piel.sombra);
     px(-11, -53 + by, 22, 18, piel.sombra);
     px(-12, -50 + by, 24, 12, piel.sombra);
     px(-8, -54 + by, 16, 20, piel.base);
     px(-10, -52 + by, 20, 16, piel.base);
     px(-11, -49 + by, 22, 10, piel.base);
-    px(-6, -54 + by, 12, 2, piel.luz); // Brillo frente
+    px(-6, -54 + by, 12, 2, piel.luz);
 
-    // Ojos grandes detallados estilo anime pixel con doble brillo y rubor
     const ex = dir > 0 ? 2 : -7, ex2 = dir > 0 ? -6 : 3;
     if (cara === 4) {
       px(ex, -42 + by, 5, 2, "#451a03"); px(ex2, -42 + by, 4, 2, "#451a03");
-    } else if (cara === 1) {
-      px(ex, -44 + by, 5, 2, cOjos); px(ex2, -44 + by, 4, 2, cOjos);
-      px(ex - 1, -39 + by, 4, 2, "#fb7185"); px(ex2, -39 + by, 4, 2, "#fb7185");
     } else {
       px(ex, -46 + by, 5, 6, "#1e1b4b"); px(ex, -45 + by, 5, 4, cOjos);
       px(ex + (dir > 0 ? 2 : 1), -46 + by, 2, 2, "#ffffff");
-      px(ex + (dir > 0 ? 1 : 2), -43 + by, 1, 1, "#ffffff");
       px(ex2, -46 + by, 4, 6, "#1e1b4b"); px(ex2, -45 + by, 4, 4, cOjos);
       px(ex2 + 1, -46 + by, 2, 2, "#ffffff");
-      px(ex - 1, -39 + by, 4, 2, "#fda4af");
+      const mx = dir > 0 ? -2 : -4;
+      if (comiendo || (chatTxt && Math.floor(wph * 3) % 2 === 0)) {
+        px(mx, -38 + by, 6, 4, "#9f1239");
+        px(mx + 1, -36 + by, 4, 2, "#fda4af");
+      } else {
+        px(mx, -38 + by, 6, 2, "#be123c");
+        px(mx, -39 + by, 1, 1, "#be123c");
+        px(mx + 5, -39 + by, 1, 1, "#be123c");
+      }
     }
 
-    // Cabello orgánico en capas con brillo sedoso
     px(-10, -58 + by, 20, 7, pelo.sombra);
     px(-12, -55 + by, 24, 6, pelo.sombra);
     px(-9, -57 + by, 18, 6, pelo.base);
@@ -292,33 +365,63 @@ function drawHumano64(ctx, sx, sy, sySuelo, z, dir, wph, avObj, nom, chatTxt, po
     else if (estPelo === 3) { const cxP = dir > 0 ? -16 : 10; px(cxP, -51 + by, 6, 15, pelo.base); px(cxP + 2, -49 + by, 2, 9, pelo.luz); }
     else if (estPelo === 4) { px(-8, -62 + by, 3, 4, pelo.base); px(-1, -64 + by, 4, 6, pelo.base); px(6, -62 + by, 3, 4, pelo.base); }
 
-    if (accId === 1) { px(-11, -59 + by, 22, 5, "#1e293b"); px(dir > 0 ? 3 : -14, -55 + by, 11, 3, "#334155"); }
-    else if (accId === 2) { px(-10, -45 + by, 20, 4, "#1e1b4b"); px(dir > 0 ? 1 : -8, -45 + by, 7, 3, "#38bdf8"); }
-    else if (accId === 3) { px(-14, -49 + by, 3, 8, "#38bdf8"); px(11, -49 + by, 3, 8, "#38bdf8"); px(-10, -59 + by, 20, 2, "#0284c7"); }
-    else if (accId === 4) { px(-8, -63 + by, 16, 5, "#facc15"); px(-8, -65 + by, 2, 2, "#fef08a"); px(-1, -65 + by, 2, 2, "#fef08a"); px(6, -65 + by, 2, 2, "#fef08a"); }
+    if (accId === 1) {
+      px(-11, -59 + by, 22, 5, "#1e293b");
+      px(dir > 0 ? 3 : -14, -55 + by, 11, 3, "#334155");
+    } else if (accId === 2) {
+      // Gafas negras de sol (2 cristales negros separados + puente negro + micro-brillo gris)
+      const lx1 = dir > 0 ? 2 : -8;
+      const lx2 = dir > 0 ? -7 : 3;
+      px(lx1, -46 + by, 6, 5, "#09090b");
+      px(lx1 + 1, -45 + by, 4, 3, "#18181b");
+      px(lx1 + 1, -45 + by, 1, 1, "#71717a");
+      px(lx2, -46 + by, 5, 5, "#09090b");
+      px(lx2 + 1, -45 + by, 3, 3, "#18181b");
+      px(lx2 + 1, -45 + by, 1, 1, "#71717a");
+      px(-2, -45 + by, 4, 1, "#09090b");
+    } else if (accId === 3) {
+      px(-14, -49 + by, 3, 8, "#38bdf8"); px(11, -49 + by, 3, 8, "#38bdf8");
+      px(-10, -59 + by, 20, 2, "#0284c7");
+    } else if (accId === 4) {
+      px(-8, -63 + by, 16, 5, "#facc15");
+      px(-8, -65 + by, 2, 2, "#fef08a"); px(-1, -65 + by, 2, 2, "#fef08a"); px(6, -65 + by, 2, 2, "#fef08a");
+    }
 
-    const ix = dir > 0 ? 10 : -17;
-    if (item === 1) { px(ix, -26 + by, 7, 7, "#ffffff"); px(ix + 2, -30 + by, 2, 3, "rgba(255,255,255,0.75)"); }
-    else if (item === 2) { px(ix, -30 + by, 7, 5, "#f472b6"); px(ix + 2, -25 + by, 3, 6, "#d97706"); }
-    else if (item === 3) { px(ix + 3, -26 + by, 2, 8, "#22c55e"); px(ix + 1, -31 + by, 6, 5, "#facc15"); }
+    const ix = comiendo ? (dir > 0 ? 2 : -9) : (dir > 0 ? 10 : -17);
+    const iyItem = comiendo ? -36 + by : -26 + by;
+    if (item === 1) { px(ix, iyItem, 7, 7, "#ffffff"); px(ix + 2, iyItem - 4, 2, 3, "rgba(255,255,255,0.75)"); }
+    else if (item === 2) { px(ix, iyItem - 4, 7, 5, "#f472b6"); px(ix + 2, iyItem + 1, 3, 6, "#d97706"); }
+    else if (item === 3) { px(ix + 3, iyItem, 2, 8, "#22c55e"); px(ix + 1, iyItem - 5, 6, 5, "#facc15"); }
   }
   ctx.restore();
 
   if (escala === 1) {
     const offY = pose === 2 ? 26 : (pose === 1 ? 60 : 66);
-    px(sx - 42, sy - offY, 84, 12, esBot ? "rgba(30,27,75,0.85)" : "rgba(41,29,18,0.88)");
-    ctx.fillStyle = esBot ? "#7dd3fc" : "#fef08a";
     ctx.font = "bold 9px monospace";
-    ctx.fillText(nom, sx - 38, sy - offY + 9);
+    const nw = Math.max(66, Math.round(ctx.measureText(nom).width + 14));
+    ctx.fillStyle = esBot ? "rgba(30,27,75,0.85)" : "rgba(41,29,18,0.88)";
+    ctx.fillRect(sx - Math.floor(nw / 2), sy - offY, nw, 12);
+    ctx.fillStyle = esBot ? "#7dd3fc" : "#fef08a";
+    ctx.fillText(nom, sx - Math.floor(nw / 2) + 7, sy - offY + 9);
 
     if (chatTxt) {
-      const bw = Math.min(360, chatTxt.length * 5.4 + 18);
-      px(sx - bw / 2, sy - offY - 22, bw, 18, "#fffbeb");
-      ctx.strokeStyle = "#78350f";
-      ctx.strokeRect(sx - bw / 2, sy - offY - 22, bw, 18);
-      ctx.fillStyle = "#451a03";
       ctx.font = "9px monospace";
-      ctx.fillText(chatTxt, sx - bw / 2 + 8, sy - offY - 9);
+      const lineas = dividirLineasChat(chatTxt, 32);
+      let maxAncho = 0;
+      lineas.forEach(l => { maxAncho = Math.max(maxAncho, ctx.measureText(l).width); });
+      const bw = Math.round(maxAncho + 20);
+      const bh = lineas.length * 12 + 8;
+      const bx = sx - Math.floor(bw / 2);
+      const byBox = sy - offY - bh - 5;
+
+      ctx.fillStyle = "#fffbeb";
+      ctx.fillRect(bx, byBox, bw, bh);
+      ctx.strokeStyle = "#78350f";
+      ctx.strokeRect(bx, byBox, bw, bh);
+      ctx.fillStyle = "#451a03";
+      lineas.forEach((l, i) => {
+        ctx.fillText(l, bx + 10, byBox + 13 + i * 12);
+      });
     }
   }
 }

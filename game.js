@@ -74,7 +74,28 @@ window.addEventListener("keydown", e => {
 });
 window.addEventListener("keyup", e => Reflect.set(keys, e.key, false));
 
-const enviarChat = () => { const txt = chatInput.value.trim(); if (txt) { state.msg = txt; state.msgT = 170; state.cara = 1; chatInput.value = ""; } chatInput.blur(); };
+const enviarChat = () => {
+  const txt = chatInput.value.trim();
+  if (txt) {
+    state.msg = txt; state.msgT = 180; state.cara = 1; chatInput.value = "";
+    const cercano = npcs.find(n => Math.hypot(state.px - n.x, state.py - n.y) < 145);
+    if (cercano) {
+      cercano.chat = "💭 Pensando...";
+      cercano.chatT = 140;
+      cercano.dir = state.px >= cercano.x ? 1 : -1;
+      preguntarIANPC(cercano, txt).then(respuesta => {
+        cercano.chat = respuesta;
+        cercano.chatT = 230;
+        if (!cercano.pago) {
+          cercano.pago = true; state.dinero += 50; guardarProgreso();
+          avisar(`💰 +$50 por charlar con ${cercano.nom}`);
+        }
+      });
+    }
+  }
+  chatInput.blur();
+};
+
 document.getElementById("btnSend").onclick = enviarChat;
 document.getElementById("btnAvatar").onclick = () => { state.editor = !state.editor; state.modoTienda = false; state.modoConstruir = false; };
 document.getElementById("btnHouse").onclick = () => { state.interior = casaJugadorEdif; state.ix = 384; state.iy = 320; state.editor = false; state.modoTienda = false; avisar("🏠 Pulsa [B] para decorar o [V] para cambiar estilo"); };

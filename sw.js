@@ -1,11 +1,11 @@
-const CACHE = "npctown-v7";
+const CACHE = "npctown-v10";
 const ARCHIVOS = [
   "./",
   "./index.html",
-  "./style.css",
-  "./data.js?v=3",
-  "./render.js?v=3",
-  "./game.js?v=3"
+  "./style.css?v=4",
+  "./data.js?v=4",
+  "./render.js?v=4",
+  "./game.js?v=4"
 ];
 
 self.addEventListener("install", e => {

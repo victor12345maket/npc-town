@@ -1,4 +1,4 @@
-  const canvas = document.getElementById("gameCanvas");
+const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const W = 768, H = 432;
 ctx.imageSmoothingEnabled = false;
@@ -112,6 +112,16 @@ document.getElementById("btnBuild").onclick = () => {
   else avisar("ℹ️ Entra a IKEA/LEGO Store para comprar o a Mi Casa [H] para decorar");
 };
 document.getElementById("btnDoor").onclick = () => { Reflect.set(keys, "r", true); setTimeout(() => Reflect.set(keys, "r", false), 120); };
+
+document.querySelectorAll(".tbtn").forEach(btn => {
+  const k = btn.dataset.k;
+  const on = e => { e.preventDefault(); Reflect.set(keys, k, true); };
+  const off = e => { e.preventDefault(); Reflect.set(keys, k, false); };
+  btn.addEventListener("touchstart", on, { passive: false });
+  btn.addEventListener("touchend", off);
+  btn.addEventListener("mousedown", on);
+  btn.addEventListener("mouseup", off);
+});
 
 let edDelta = 0;
 canvas.addEventListener("click", e => {
@@ -232,14 +242,8 @@ function loop() {
     }
   }
 
-  // Sincronizar posición en la nube / local aunque estés dentro de casa
-  if (Math.round(state.t * 20) % 6 === 0 && window.npcOnline) {
-    window.npcOnline.enviarEstado({
-      id: myId, nom: myName, x: state.px, y: state.py, z: state.pz,
-      dir: state.dir, walk: state.walk, av: state.av,
-      pose: state.pose, cara: state.cara, item: state.item,
-      msg: state.msgT > 0 ? state.msg : ""
-    });
+  if (net && Math.round(state.t * 20) % 4 === 0) {
+    net.postMessage({ id: myId, nom: myName, x: state.px, y: state.py, z: state.pz, dir: state.dir, walk: state.walk, av: state.av, pose: state.pose, cara: state.cara, item: state.item, msg: state.msgT > 0 ? state.msg : "" });
   }
 
   if (state.interior && !state.editor) {
@@ -346,9 +350,8 @@ function loop() {
     if (state.pz > 0 || state.vz > 0) { state.pz += state.vz; state.vz -= 0.38; if (state.pz <= 0) { state.pz = 0; state.vz = 0; } }
 
     const ahora = Date.now();
-    remotos.forEach((val, id) => { if (ahora - val.ts > 6000) remotos.delete(id); });
+    remotos.forEach((val, id) => { if (ahora - val.ts > 4000) remotos.delete(id); });
 
-    // Relleno automático de NPCs hasta completar 11 personajes en la ciudad
     const realesOnline = 1 + remotos.size;
     const npcsNecesarios = Math.max(0, 11 - realesOnline);
     const npcsActivos = npcs.slice(0, npcsNecesarios);

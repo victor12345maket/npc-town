@@ -1,3 +1,23 @@
+// render.js — Sprites Pixel Art 64x64 nativos (nítidos en pantalla completa)
+
+function drawSpriteGrid(ctx, sx, sy, grid, mapaColores, espejo) {
+  const h = grid.length;
+  const w = grid[0].length;
+  const ox = Math.round(sx - w / 2);
+  const oy = Math.round(sy - h);
+  for (let y = 0; y < h; y++) {
+    const fila = grid[y];
+    for (let x = 0; x < w; x++) {
+      const ch = fila[espejo ? w - 1 - x : x];
+      const col = mapaColores[ch];
+      if (col) {
+        ctx.fillStyle = col;
+        ctx.fillRect(ox + x, oy + y, 1, 1);
+      }
+    }
+  }
+}
+
 function drawMuebleCasa(ctx, m) {
   const info = catalogoMuebles.find(c => c.id === m.id) || catalogoMuebles.at(0);
   const w = m.rot % 2 === 1 ? info.h : info.w;
@@ -5,7 +25,7 @@ function drawMuebleCasa(ctx, m) {
   const x = Math.round(m.x - w / 2), y = Math.round(m.y - h / 2);
   const px = (rx, ry, rw, rh, col) => { ctx.fillStyle = col; ctx.fillRect(x + rx, y + ry, rw, rh); };
 
-  ctx.fillStyle = "rgba(30, 27, 75, 0.26)";
+  ctx.fillStyle = "rgba(30, 27, 75, 0.25)";
   ctx.fillRect(x - 1, y + 3, w + 2, h);
 
   if (m.id === "alfombra") {
@@ -175,15 +195,16 @@ function drawFondoMundoHD(ctx, W, H, cx, cy, fuentes) {
   });
 }
 
+// Personaje Pixel Art 64x64 nativo (píxeles finos 1:1, curvas orgánicas, nítido en pantalla completa)
 function drawHumano64(ctx, sx, sy, sySuelo, z, dir, wph, avObj, nom, chatTxt, pose, cara, item, esBot, escala) {
   ctx.save();
   ctx.translate(sx, sy);
-  ctx.scale(2 * escala, 2 * escala);
+  if (escala !== 1) ctx.scale(escala, escala);
 
   if (escala === 1) {
-    ctx.fillStyle = "rgba(30, 27, 75, 0.25)";
+    ctx.fillStyle = "rgba(30, 27, 75, 0.24)";
     ctx.beginPath();
-    ctx.ellipse(0, Math.round((sySuelo - sy) / 2), 7, 2.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, Math.round(sySuelo - sy), 13, 4.5, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -197,77 +218,107 @@ function drawHumano64(ctx, sx, sy, sySuelo, z, dir, wph, avObj, nom, chatTxt, po
   const px = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
 
   if (pose === 2) {
-    px(-13, -7, 26, 7, "#451a03"); px(-12, -6, 8, 5, cPant); px(-4, -6, 9, 5, ropa.base);
-    px(5, -9, 8, 8, "#451a03"); px(6, -8, 6, 6, piel.base); px(6, -9, 6, 3, pelo.base);
+    px(-24, -13, 48, 13, "#451a03"); px(-22, -11, 15, 9, cPant); px(-7, -11, 16, 9, ropa.base);
+    px(9, -17, 15, 15, "#451a03"); px(11, -15, 11, 11, piel.base); px(11, -17, 11, 5, pelo.base);
   } else {
-    const bob = (z > 0 || pose === 1) ? 0 : Math.round(Math.abs(Math.sin(wph)) * 1);
-    const paso = (z > 0 || pose === 1) ? 0 : Math.round(Math.sin(wph) * 2);
-    const so = pose === 1 ? 3 : 0;
+    const bob = (z > 0 || pose === 1) ? 0 : Math.round(Math.abs(Math.sin(wph)) * 2);
+    const paso = (z > 0 || pose === 1) ? 0 : Math.round(Math.sin(wph) * 4);
+    const so = pose === 1 ? 6 : 0;
     const by = -bob + so;
 
+    // Piernas estilizadas y zapatillas con suela blanca
     if (pose === 0) {
-      px(-4, -7 + paso, 3, 7, "#334155"); px(-3, -7 + paso, 2, 4, cPant); px(-4, -2 + paso, 3, 2, "#f8fafc");
-      px(1, -7 - paso, 3, 7, "#334155"); px(1, -7 - paso, 2, 4, cPant); px(1, -2 - paso, 3, 2, "#f8fafc");
+      px(-8, -15 + paso, 6, 15, "#334155"); px(-7, -15 + paso, 4, 10, cPant);
+      px(-8, -5 + paso, 6, 3, "#475569"); px(-8, -2 + paso, 6, 2, "#f8fafc");
+      px(2, -15 - paso, 6, 15, "#334155"); px(3, -15 - paso, 4, 10, cPant);
+      px(2, -5 - paso, 6, 3, "#475569"); px(2, -2 - paso, 6, 2, "#f8fafc");
     } else {
-      const lx = dir > 0 ? 2 : -8;
-      px(lx, -4, 6, 4, "#334155"); px(lx + 1, -3, 3, 2, cPant); px(dir > 0 ? 6 : -8, -3, 2, 2, "#f8fafc");
+      const lx = dir > 0 ? 4 : -15;
+      px(lx, -7, 11, 7, "#334155"); px(lx + 1, -6, 6, 4, cPant); px(dir > 0 ? 11 : -15, -6, 4, 4, "#f8fafc");
     }
 
-    px(-5, -15 + by, 10, 9, ropa.sombra); px(-4, -14 + by, 8, 7, ropa.base);
-    px(-4, -14 + by, 8, 1, ropa.luz); px(-4, -8 + by, 8, 1, "#451a03"); px(-1, -15 + by, 2, 2, "#ffffff");
+    // Torso anatómico con hombros redondeados, cuello y cinturón
+    px(-9, -31 + by, 18, 17, ropa.sombra);
+    px(-10, -29 + by, 20, 13, ropa.sombra);
+    px(-8, -30 + by, 16, 14, ropa.base);
+    px(-7, -30 + by, 14, 2, ropa.luz);
+    px(-8, -17 + by, 16, 2, "#451a03"); // Cinturón
+    px(-3, -32 + by, 6, 3, piel.sombra); // Cuello
+    px(-2, -31 + by, 4, 3, "#ffffff");   // Cuello camisa
 
+    // Brazos articulados con mangas y manos
     const sw = pose === 0 ? -paso : 0;
-    px(-6, -14 + by + sw, 2, 6, ropa.sombra); px(-6, -10 + by + sw, 2, 2, piel.base);
-    px(4, -14 + by - sw, 2, 6, ropa.sombra); px(4, -10 + by - sw, 2, 2, piel.base);
+    px(-13, -29 + by + sw, 4, 13, ropa.sombra); px(-12, -28 + by + sw, 2, 6, ropa.base);
+    px(-12, -22 + by + sw, 2, 5, piel.base);
+    px(9, -29 + by - sw, 4, 13, ropa.sombra); px(10, -28 + by - sw, 2, 6, ropa.base);
+    px(10, -22 + by - sw, 2, 5, piel.base);
 
-    px(-5, -26 + by, 10, 11, piel.sombra); px(-6, -24 + by, 12, 7, piel.sombra);
-    px(-4, -25 + by, 8, 9, piel.base); px(-5, -23 + by, 10, 5, piel.base); px(-3, -25 + by, 6, 1, piel.luz);
+    // Cabeza ovalada 64x64 pixel a pixel (curva suave en frente, mejillas y mentón)
+    px(-9, -55 + by, 18, 22, piel.sombra);
+    px(-11, -53 + by, 22, 18, piel.sombra);
+    px(-12, -50 + by, 24, 12, piel.sombra);
+    px(-8, -54 + by, 16, 20, piel.base);
+    px(-10, -52 + by, 20, 16, piel.base);
+    px(-11, -49 + by, 22, 10, piel.base);
+    px(-6, -54 + by, 12, 2, piel.luz); // Brillo frente
 
-    const ex = dir > 0 ? 1 : -4, ex2 = dir > 0 ? -3 : 2;
-    if (cara === 4) { px(ex, -21 + by, 3, 1, "#451a03"); px(ex2, -21 + by, 2, 1, "#451a03"); }
-    else if (cara === 1) { px(ex, -22 + by, 3, 1, cOjos); px(ex2, -22 + by, 2, 1, cOjos); px(ex - 1, -19 + by, 2, 1, "#fb7185"); px(ex2, -19 + by, 2, 1, "#fb7185"); }
-    else {
-      px(ex, -23 + by, 3, 3, "#1e1b4b"); px(ex, -22 + by, 3, 2, cOjos); px(ex + (dir > 0 ? 1 : 0), -23 + by, 1, 1, "#ffffff");
-      px(ex2, -23 + by, 2, 3, "#1e1b4b"); px(ex2, -22 + by, 2, 2, cOjos); px(ex2, -23 + by, 1, 1, "#ffffff");
-      px(ex - 1, -19 + by, 2, 1, "#fda4af");
+    // Ojos grandes detallados estilo anime pixel con doble brillo y rubor
+    const ex = dir > 0 ? 2 : -7, ex2 = dir > 0 ? -6 : 3;
+    if (cara === 4) {
+      px(ex, -42 + by, 5, 2, "#451a03"); px(ex2, -42 + by, 4, 2, "#451a03");
+    } else if (cara === 1) {
+      px(ex, -44 + by, 5, 2, cOjos); px(ex2, -44 + by, 4, 2, cOjos);
+      px(ex - 1, -39 + by, 4, 2, "#fb7185"); px(ex2, -39 + by, 4, 2, "#fb7185");
+    } else {
+      px(ex, -46 + by, 5, 6, "#1e1b4b"); px(ex, -45 + by, 5, 4, cOjos);
+      px(ex + (dir > 0 ? 2 : 1), -46 + by, 2, 2, "#ffffff");
+      px(ex + (dir > 0 ? 1 : 2), -43 + by, 1, 1, "#ffffff");
+      px(ex2, -46 + by, 4, 6, "#1e1b4b"); px(ex2, -45 + by, 4, 4, cOjos);
+      px(ex2 + 1, -46 + by, 2, 2, "#ffffff");
+      px(ex - 1, -39 + by, 4, 2, "#fda4af");
     }
 
-    px(-5, -28 + by, 10, 4, pelo.sombra); px(-6, -26 + by, 12, 3, pelo.base);
-    px(-4, -27 + by, 8, 2, pelo.base); px(-3, -27 + by, 6, 1, pelo.luz);
-    px(-6, -24 + by, 2, 5, pelo.sombra); px(4, -24 + by, 2, 5, pelo.sombra);
+    // Cabello orgánico en capas con brillo sedoso
+    px(-10, -58 + by, 20, 7, pelo.sombra);
+    px(-12, -55 + by, 24, 6, pelo.sombra);
+    px(-9, -57 + by, 18, 6, pelo.base);
+    px(-11, -54 + by, 22, 5, pelo.base);
+    px(-7, -56 + by, 14, 2, pelo.luz);
+    px(-12, -50 + by, 3, 10, pelo.sombra);
+    px(9, -50 + by, 3, 10, pelo.sombra);
 
-    if (estPelo === 1) { px(-7, -22 + by, 2, 9, pelo.base); px(5, -22 + by, 2, 9, pelo.base); }
-    else if (estPelo === 2) { px(-3, -24 + by, 2, 2, pelo.base); px(1, -24 + by, 2, 2, pelo.base); }
-    else if (estPelo === 3) { const cxP = dir > 0 ? -8 : 5; px(cxP, -25 + by, 3, 7, pelo.base); px(cxP + 1, -24 + by, 1, 4, pelo.luz); }
-    else if (estPelo === 4) { px(-4, -30 + by, 2, 2, pelo.base); px(0, -31 + by, 2, 3, pelo.base); px(3, -30 + by, 2, 2, pelo.base); }
+    if (estPelo === 1) { px(-14, -46 + by, 3, 18, pelo.base); px(11, -46 + by, 3, 18, pelo.base); }
+    else if (estPelo === 2) { px(-6, -49 + by, 4, 4, pelo.base); px(1, -49 + by, 4, 4, pelo.base); }
+    else if (estPelo === 3) { const cxP = dir > 0 ? -16 : 10; px(cxP, -51 + by, 6, 15, pelo.base); px(cxP + 2, -49 + by, 2, 9, pelo.luz); }
+    else if (estPelo === 4) { px(-8, -62 + by, 3, 4, pelo.base); px(-1, -64 + by, 4, 6, pelo.base); px(6, -62 + by, 3, 4, pelo.base); }
 
-    if (accId === 1) { px(-6, -29 + by, 12, 3, "#1e293b"); px(dir > 0 ? 2 : -8, -27 + by, 6, 2, "#334155"); }
-    else if (accId === 2) { px(-5, -22 + by, 10, 2, "#1e1b4b"); px(dir > 0 ? 0 : -4, -22 + by, 4, 2, "#38bdf8"); }
-    else if (accId === 3) { px(-7, -24 + by, 2, 4, "#38bdf8"); px(5, -24 + by, 2, 4, "#38bdf8"); px(-5, -29 + by, 10, 1, "#0284c7"); }
-    else if (accId === 4) { px(-4, -31 + by, 8, 3, "#facc15"); px(-4, -32 + by, 1, 1, "#fef08a"); px(0, -32 + by, 1, 1, "#fef08a"); px(3, -32 + by, 1, 1, "#fef08a"); }
+    if (accId === 1) { px(-11, -59 + by, 22, 5, "#1e293b"); px(dir > 0 ? 3 : -14, -55 + by, 11, 3, "#334155"); }
+    else if (accId === 2) { px(-10, -45 + by, 20, 4, "#1e1b4b"); px(dir > 0 ? 1 : -8, -45 + by, 7, 3, "#38bdf8"); }
+    else if (accId === 3) { px(-14, -49 + by, 3, 8, "#38bdf8"); px(11, -49 + by, 3, 8, "#38bdf8"); px(-10, -59 + by, 20, 2, "#0284c7"); }
+    else if (accId === 4) { px(-8, -63 + by, 16, 5, "#facc15"); px(-8, -65 + by, 2, 2, "#fef08a"); px(-1, -65 + by, 2, 2, "#fef08a"); px(6, -65 + by, 2, 2, "#fef08a"); }
 
-    const ix = dir > 0 ? 5 : -9;
-    if (item === 1) { px(ix, -13 + by, 4, 4, "#ffffff"); px(ix + 1, -15 + by, 1, 2, "rgba(255,255,255,0.75)"); }
-    else if (item === 2) { px(ix, -15 + by, 4, 3, "#f472b6"); px(ix + 1, -12 + by, 2, 3, "#d97706"); }
-    else if (item === 3) { px(ix + 1, -13 + by, 1, 4, "#22c55e"); px(ix, -16 + by, 3, 3, "#facc15"); }
+    const ix = dir > 0 ? 10 : -17;
+    if (item === 1) { px(ix, -26 + by, 7, 7, "#ffffff"); px(ix + 2, -30 + by, 2, 3, "rgba(255,255,255,0.75)"); }
+    else if (item === 2) { px(ix, -30 + by, 7, 5, "#f472b6"); px(ix + 2, -25 + by, 3, 6, "#d97706"); }
+    else if (item === 3) { px(ix + 3, -26 + by, 2, 8, "#22c55e"); px(ix + 1, -31 + by, 6, 5, "#facc15"); }
   }
   ctx.restore();
 
   if (escala === 1) {
-    const offY = pose === 2 ? 26 : (pose === 1 ? 58 : 64);
-    px(sx - 40, sy - offY, 80, 11, esBot ? "rgba(30,27,75,0.85)" : "rgba(41,29,18,0.88)");
+    const offY = pose === 2 ? 26 : (pose === 1 ? 60 : 66);
+    px(sx - 42, sy - offY, 84, 12, esBot ? "rgba(30,27,75,0.85)" : "rgba(41,29,18,0.88)");
     ctx.fillStyle = esBot ? "#7dd3fc" : "#fef08a";
-    ctx.font = "bold 8px monospace";
-    ctx.fillText(nom, sx - 36, sy - offY + 8);
+    ctx.font = "bold 9px monospace";
+    ctx.fillText(nom, sx - 38, sy - offY + 9);
 
     if (chatTxt) {
-      const bw = Math.min(350, chatTxt.length * 5.2 + 16);
-      px(sx - bw / 2, sy - offY - 20, bw, 17, "#fffbeb");
+      const bw = Math.min(360, chatTxt.length * 5.4 + 18);
+      px(sx - bw / 2, sy - offY - 22, bw, 18, "#fffbeb");
       ctx.strokeStyle = "#78350f";
-      ctx.strokeRect(sx - bw / 2, sy - offY - 20, bw, 17);
+      ctx.strokeRect(sx - bw / 2, sy - offY - 22, bw, 18);
       ctx.fillStyle = "#451a03";
       ctx.font = "9px monospace";
-      ctx.fillText(chatTxt, sx - bw / 2 + 7, sy - offY - 8);
+      ctx.fillText(chatTxt, sx - bw / 2 + 8, sy - offY - 9);
     }
   }
 }

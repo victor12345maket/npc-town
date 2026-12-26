@@ -267,10 +267,14 @@ function loop() {
       const tema = temasCasa.at(state.temaIdx);
       ctx.fillStyle = tema.pared; ctx.fillRect(140, 70, 488, 75);
       ctx.fillStyle = tema.piso; ctx.fillRect(140, 145, 488, 230);
+      ctx.fillStyle = "rgba(0,0,0,0.08)";
+      for (let py = 160; py < 370; py += 16) ctx.fillRect(140, py, 488, 2);
       ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2; ctx.strokeRect(140, 70, 488, 305);
+
       Array.of(210, 510).forEach(vx => {
         ctx.fillStyle = "#291d12"; ctx.fillRect(vx, 86, 48, 36);
         ctx.fillStyle = "#bae6fd"; ctx.fillRect(vx + 3, 89, 42, 30);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(vx + 23, 89, 2, 30); ctx.fillRect(vx + 3, 103, 42, 2);
       });
       ctx.fillStyle = "#15803d"; ctx.fillRect(284, 80, 200, 26);
       ctx.fillStyle = "#fef08a"; ctx.font = "bold 12px monospace"; ctx.fillText(`CASA DE ${myName.toUpperCase()}`, 305, 97);
@@ -305,6 +309,11 @@ function loop() {
       ctx.fillText(loc.tit, 384 - loc.tit.length * 4.2, 99);
       ctx.fillStyle = "#dc2626"; ctx.fillRect(350, 342, 68, 30);
       ctx.fillStyle = "#fef08a"; ctx.font = "bold 9px monospace"; ctx.fillText("SALIDA ↓", 360, 360);
+
+      Array.of(200, 430).forEach(dx => {
+        ctx.fillStyle = "#78350f"; ctx.fillRect(dx, 175, 130, 26);
+        ctx.fillStyle = "#fef3c7"; ctx.fillRect(dx + 6, 170, 118, 8);
+      });
 
       const avJefe = { piel: 1, peloCol: 1, peloEst: 0, ojos: 1, ropa: loc.ropaJefe, pant: 1, acc: 2 };
       drawHumano64(ctx, 384, 200, 200, 0, 1, 0, avJefe, loc.jefe, loc.msgJefe, 0, 1, 0, true, 1);
@@ -392,8 +401,8 @@ function loop() {
     fuentes.forEach(f => {
       const sx = Math.round(f.x - cx), sy = Math.round(f.y - cy);
       if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) return;
-      ctx.fillStyle = "#455a64"; ctx.beginPath(); ctx.arc(sx, sy, f.r + 3, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#26c6da"; ctx.beginPath(); ctx.arc(sx, sy, f.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#37474f"; ctx.beginPath(); ctx.arc(sx, sy, f.r + 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#00acc1"; ctx.beginPath(); ctx.arc(sx, sy, f.r, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#80deea"; ctx.beginPath(); ctx.arc(sx - 5, sy - 5, f.r * 0.55, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#eceff1"; ctx.fillRect(sx - 6, sy - 14, 12, 14);
     });
@@ -401,27 +410,27 @@ function loop() {
     const ent = Array.of();
     edif.forEach(e => {
       if (Math.abs(e.x - state.px) > 560 || Math.abs(e.y - state.py) > 400) return;
-      ent.push({ y: e.y, fn: () => {
-        const sx = Math.round(e.x - cx), sy = Math.round(e.y - cy), hw = e.w / 2;
-        ctx.fillStyle = "#291d12"; ctx.fillRect(sx - hw, sy - e.h, e.w, e.h);
-        ctx.fillStyle = e.esCasa ? "#b45309" : "#9c523b"; ctx.fillRect(sx - hw + 2, sy - e.h + 46, e.w - 4, e.h - 48);
-        ctx.fillStyle = e.esCasa ? "#15803d" : "#8c6d46"; ctx.fillRect(sx - hw + 2, sy - e.h + 2, e.w - 4, 44);
-        ctx.fillStyle = "#0f172a"; ctx.fillRect(sx - 68, sy - 68, 136, 20);
-        ctx.fillStyle = e.cartelBg; ctx.fillRect(sx - 66, sy - 66, 132, 16);
-        ctx.fillStyle = e.cartelTxt; ctx.font = "bold 10px monospace"; ctx.fillText(e.tit, sx - e.tit.length * 3, sy - 54);
-        ctx.fillStyle = "#78350f"; ctx.fillRect(sx - 16, sy - 42, 32, 42);
-        ctx.fillStyle = "#f8fafc"; ctx.fillRect(sx - 12, sy - 38, 24, 36);
-        ctx.fillStyle = "#dc2626"; ctx.fillRect(sx - 16, sy + 2, 32, 10);
-      }});
+      ent.push({ y: e.y, fn: () => drawEdificioHD(ctx, e, Math.round(e.x - cx), Math.round(e.y - cy)) });
     });
 
     arboles.forEach(a => {
       if (Math.abs(a.x - state.px) > 520 || Math.abs(a.y - state.py) > 360) return;
-      ent.push({ y: a.y, fn: () => {
-        const sx = Math.round(a.x - cx), sy = Math.round(a.y - cy);
-        ctx.fillStyle = "#78350f"; ctx.fillRect(sx - 6, sy - 27, 12, 26);
-        ctx.fillStyle = a.c ? "#f472b6" : "#22c55e"; ctx.fillRect(sx - 26, sy - 62, 52, 34);
-      }});
+      ent.push({ y: a.y, fn: () => drawDecoracionMundo(ctx, "arbol", Math.round(a.x - cx), Math.round(a.y - cy), a.c) });
+    });
+
+    bancas.forEach(b => {
+      if (Math.abs(b.x - state.px) > 480 || Math.abs(b.y - state.py) > 320) return;
+      ent.push({ y: b.y, fn: () => drawDecoracionMundo(ctx, "banca", Math.round(b.x - cx), Math.round(b.y - cy)) });
+    });
+
+    postes.forEach(p => {
+      if (Math.abs(p.x - state.px) > 500 || Math.abs(p.y - state.py) > 340) return;
+      ent.push({ y: p.y, fn: () => drawDecoracionMundo(ctx, "poste", Math.round(p.x - cx), Math.round(p.y - cy)) });
+    });
+
+    gatos.forEach(g => {
+      if (Math.abs(g.x - state.px) > 480 || Math.abs(g.y - state.py) > 320) return;
+      ent.push({ y: g.y, fn: () => drawDecoracionMundo(ctx, "gato", Math.round(g.x - cx), Math.round(g.y - cy), g.dir) });
     });
 
     npcsActivos.forEach(n => {

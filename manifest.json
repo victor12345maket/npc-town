@@ -1,0 +1,17 @@
+{
+  "name": "NPC Town",
+  "short_name": "NPC Town",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#14110f",
+  "theme_color": "#92400e",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

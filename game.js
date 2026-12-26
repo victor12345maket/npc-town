@@ -5,14 +5,20 @@ ctx.imageSmoothingEnabled = false;
 
 const myId = "N-" + Math.floor(1000 + Math.random() * 9000);
 let myName = "Vecino_" + myId.slice(2);
+let srvActual = 1;
+let enMenu = true;
 const remotos = new Map();
+const presenciaSrv = new Map();
 
-const nameInput = document.getElementById("nameInput");
 const chatInput = document.getElementById("chatInput");
 const netBadge = document.getElementById("netBadge");
 const coinBadge = document.getElementById("coinBadge");
-nameInput.value = myName;
-nameInput.addEventListener("input", () => { myName = nameInput.value.trim() || "Vecino"; });
+const startOverlay = document.getElementById("startOverlay");
+const startName = document.getElementById("startName");
+const previewCanvas = document.getElementById("previewCanvas");
+const pctx = previewCanvas.getContext("2d");
+pctx.imageSmoothingEnabled = false;
+startName.value = myName;
 
 let net = null;
 try {
@@ -20,8 +26,10 @@ try {
   net.onmessage = ev => {
     const d = ev.data;
     if (!d || d.id === myId) return;
-    if (d.bye) { remotos.delete(d.id); return; }
-    remotos.set(d.id, { ...d, ts: Date.now() });
+    if (d.bye) { remotos.delete(d.id); presenciaSrv.delete(d.id); return; }
+    presenciaSrv.set(d.id, { srv: d.srv || 1, ts: Date.now() });
+    if ((d.srv || 1) === srvActual && !d.enMenu) remotos.set(d.id, { ...d, ts: Date.now() });
+    else remotos.delete(d.id);
   };
   window.addEventListener("beforeunload", () => net?.postMessage({ id: myId, bye: true }));
 } catch (_) {}
@@ -60,6 +68,57 @@ const guardarProgreso = () => {
 };
 guardarProgreso();
 
+const avControls = document.getElementById("avatarControls");
+const camposMenu = "piel,peloEst,peloCol,ojos,ropa,pant,acc".split(",");
+const nombresMenu = "Piel,Peinado,Pelo,Ojos,Polera,Pantalón,Accesorio".split(",");
+const listasMenu = Array.of(pal.piel, pal.peloEst, pal.peloCol, pal.ojos, pal.ropa, pal.pant, pal.acc);
+nombresMenu.forEach((nom, i) => {
+  const b = document.createElement("button");
+  b.textContent = `🎨 ${nom}`;
+  b.onclick = () => {
+    const k = camposMenu[i], l = listasMenu[i].length;
+    Reflect.set(state.av, k, (Reflect.get(state.av, k) + 1) % l);
+    guardarProgreso();
+  };
+  avControls.appendChild(b);
+});
+
+const serverList = document.getElementById("serverList");
+const btnPlayNow = document.getElementById("btnPlayNow");
+const renderListaServidores = () => {
+  const ahora = Date.now();
+  presenciaSrv.forEach((v, id) => { if (ahora - v.ts > 4500) presenciaSrv.delete(id); });
+  serverList.innerHTML = "";
+  for (let s = 1; s <= 15; s++) {
+    let jug = s === srvActual ? 1 : 0;
+    presenciaSrv.forEach(v => { if (v.srv === s) jug++; });
+    const row = document.createElement("div");
+    row.className = "srv-item" + (s === srvActual ? " active" : "");
+    row.innerHTML = `<span>🌐 Servidor #${s}</span><span>${jug === 1 ? "1 jugador (Tú)" : jug + " jugadores"}</span>`;
+    row.onclick = () => {
+      srvActual = s;
+      remotos.clear();
+      btnPlayNow.textContent = `▶ Entrar al Servidor #${srvActual}`;
+      renderListaServidores();
+    };
+    serverList.appendChild(row);
+  }
+};
+renderListaServidores();
+setInterval(() => { if (enMenu) renderListaServidores(); }, 1500);
+
+startName.addEventListener("input", () => { myName = startName.value.trim() || "Vecino"; });
+btnPlayNow.onclick = () => {
+  myName = startName.value.trim() || "Vecino";
+  enMenu = false;
+  startOverlay.classList.add("hidden");
+};
+document.getElementById("btnServers").onclick = () => {
+  enMenu = true;
+  renderListaServidores();
+  startOverlay.classList.remove("hidden");
+};
+
 const avisar = txt => { state.noti = txt; state.notiT = 130; };
 const fuentes = Array.of({ x: 1320, y: 610, r: 34 }, { x: 1020, y: 1260, r: 28 });
 const arboles = Array.of({ x: 1140, y: 530, c: true }, { x: 1500, y: 530, c: true }, { x: 800, y: 560, c: false }, { x: 1880, y: 560, c: false }, { x: 760, y: 1230, c: true }, { x: 1880, y: 1230, c: true }, { x: 1150, y: 1220, c: true }, { x: 1490, y: 1220, c: true });
@@ -69,7 +128,10 @@ const gatos = Array.of({ x: 1360, y: 920, vx: 0.35, dir: 1 }, { x: 1020, y: 920,
 
 const keys = {};
 window.addEventListener("keydown", e => {
-  if (document.activeElement === chatInput || document.activeElement === nameInput) { if (e.key === "Enter" && document.activeElement === chatInput) enviarChat(); return; }
+  if (enMenu || document.activeElement === chatInput || document.activeElement === startName) {
+    if (e.key === "Enter" && document.activeElement === chatInput) enviarChat();
+    return;
+  }
   if ("ArrowUp,ArrowDown,ArrowLeft,ArrowRight, ,p,P,e,E,f,F,g,G,r,R,h,H,b,B,q,Q,x,X,v,V,1,2,3,4,5,6,7,8".split(",").includes(e.key)) { e.preventDefault(); Reflect.set(keys, e.key, true); }
 });
 window.addEventListener("keyup", e => Reflect.set(keys, e.key, false));
@@ -78,20 +140,48 @@ const enviarChat = () => {
   const txt = chatInput.value.trim();
   if (txt) {
     state.msg = txt; state.msgT = 180; state.cara = 1; chatInput.value = "";
-    const cercano = npcs.find(n => Math.hypot(state.px - n.x, state.py - n.y) < 145);
-    if (cercano) {
-      cercano.chat = "💭 Pensando...";
-      cercano.chatT = 140;
-      cercano.dir = state.px >= cercano.x ? 1 : -1;
-      preguntarIANPC(cercano, txt).then(respuesta => {
-        cercano.chat = respuesta;
-        cercano.chatT = 230;
-        if (!cercano.pago) {
-          cercano.pago = true; state.dinero += 50; guardarProgreso();
-          avisar(`💰 +$50 por charlar con ${cercano.nom}`);
-        }
-      });
+    const low = txt.toLowerCase();
+    const realesOnline = 1 + remotos.size;
+    const activos = npcs.slice(0, Math.max(0, 11 - realesOnline));
+
+    const esTodos = low.includes("todos");
+    const nombrados = activos.filter(n => {
+      const base = n.nom.split("(")[0].trim().toLowerCase();
+      return low.includes(base) || low.includes(n.nom.toLowerCase());
+    });
+
+    let destinatarios = Array.of();
+    if (esTodos) {
+      destinatarios = activos;
+      avisar("📢 ¡Todos los vecinos vienen a saludarte!");
+    } else if (nombrados.length > 0) {
+      destinatarios = nombrados;
+    } else {
+      const cerca = activos.find(n => Math.hypot(state.px - n.x, state.py - n.y) < 145);
+      if (cerca) destinatarios = Array.of(cerca);
     }
+
+    destinatarios.forEach((npc, idx) => {
+      if (esTodos) {
+        const ang = (idx / Math.max(1, destinatarios.length)) * Math.PI * 2;
+        npc.metaX = state.px + Math.cos(ang) * 68;
+        npc.metaY = state.py + Math.sin(ang) * 46;
+        npc.reunirT = 280;
+      }
+      npc.chat = "💭 Pensando...";
+      npc.chatT = 150;
+      npc.dir = state.px >= npc.x ? 1 : -1;
+      setTimeout(() => {
+        preguntarIANPC(npc, txt).then(respuesta => {
+          npc.chat = respuesta;
+          npc.chatT = 240;
+          if (!npc.pago) {
+            npc.pago = true; state.dinero += 50; guardarProgreso();
+            avisar(`💰 +$50 por charlar con ${npc.nom}`);
+          }
+        });
+      }, idx * 160);
+    });
   }
   chatInput.blur();
 };
@@ -132,9 +222,19 @@ function comprarMueble(idx) {
 }
 
 function loop() {
+  state.t += 0.05;
+  if (net && Math.round(state.t * 20) % 4 === 0) net.postMessage({ id: myId, srv: srvActual, enMenu, nom: myName, x: state.px, y: state.py, z: state.pz, dir: state.dir, walk: state.walk, av: state.av, pose: state.pose, cara: state.cara, item: state.item, msg: state.msgT > 0 ? state.msg : "" });
+
+  if (enMenu) {
+    pctx.clearRect(0, 0, 120, 110);
+    drawHumano64(pctx, 60, 96, 96, 0, 1, state.t * 3, state.av, "", "", 0, 0, state.item, false, 1.3);
+    requestAnimationFrame(loop);
+    return;
+  }
+
   const getK = k => Boolean(Reflect.get(keys, k));
   const izq = getK("ArrowLeft") || getK("a") || getK("A"), der = getK("ArrowRight") || getK("d") || getK("D"), arr = getK("ArrowUp") || getK("w") || getK("W"), abj = getK("ArrowDown") || getK("s") || getK("S");
-  if (state.cd > 0) state.cd--; if (state.msgT > 0) state.msgT--; if (state.notiT > 0) state.notiT--; state.t += 0.05;
+  if (state.cd > 0) state.cd--; if (state.msgT > 0) state.msgT--; if (state.notiT > 0) state.notiT--;
 
   if ((getK("p") || getK("P")) && state.cd === 0) { state.editor = !state.editor; state.modoTienda = false; state.modoConstruir = false; state.cd = 14; }
   if ((getK("h") || getK("H")) && state.cd === 0) { state.interior = casaJugadorEdif; state.ix = 384; state.iy = 320; state.editor = false; state.modoTienda = false; state.cd = 16; avisar("🏠 Pulsa [B] para decorar o [V] para estilo"); }
@@ -177,8 +277,6 @@ function loop() {
     const delta = edDelta || (izq ? -1 : (der ? 1 : 0));
     if (delta !== 0 && state.cd === 0) { const k = campos.at(state.edRow), l = listas.at(state.edRow).length; Reflect.set(state.av, k, (Reflect.get(state.av, k) + delta + l) % l); guardarProgreso(); state.cd = 10; edDelta = 0; }
   }
-
-  if (net && Math.round(state.t * 20) % 4 === 0) net.postMessage({ id: myId, nom: myName, x: state.px, y: state.py, z: state.pz, dir: state.dir, walk: state.walk, av: state.av, pose: state.pose, cara: state.cara, item: state.item, msg: state.msgT > 0 ? state.msg : "" });
 
   if (state.interior && !state.editor) {
     const loc = state.interior;
@@ -235,11 +333,24 @@ function loop() {
 
     const ahora = Date.now(); remotos.forEach((v, id) => { if (ahora - v.ts > 4000) remotos.delete(id); });
     const realesOnline = 1 + remotos.size, npcsActivos = npcs.slice(0, Math.max(0, 11 - realesOnline));
-    netBadge.textContent = realesOnline === 1 ? `Modo Solo (${npcsActivos.length} NPCs)` : `Online: ${realesOnline} + ${npcsActivos.length} NPCs`;
+    netBadge.textContent = realesOnline === 1 ? `Srv #${srvActual} · 1 Jugador (${npcsActivos.length} NPCs)` : `Srv #${srvActual} · ${realesOnline} Jugadores`;
 
     npcsActivos.forEach(n => {
-      if (n.chatT > 0) n.chatT--; n.x += n.vx; if (n.x < 380 || n.x > 2300 || bloq(n.x, n.y)) n.vx *= -1; n.dir = n.vx >= 0 ? 1 : -1;
-      if (Math.hypot(state.px - n.x, state.py - n.y) < 44 && n.chatT === 0) { n.chat = n.pregunta; n.chatT = 180; n.dir = state.px >= n.x ? 1 : -1; if (!n.pago) { n.pago = true; state.dinero += 50; guardarProgreso(); avisar(`💰 +$50 por hablar con ${n.nom}`); } }
+      if (n.chatT > 0) n.chatT--;
+      if (n.reunirT > 0) {
+        n.reunirT--;
+        const dx = n.metaX - n.x, dy = n.metaY - n.y, dist = Math.hypot(dx, dy);
+        if (dist > 6) {
+          n.x += (dx / dist) * 2.1;
+          n.y += (dy / dist) * 2.1;
+          n.dir = dx >= 0 ? 1 : -1;
+        } else {
+          n.dir = state.px >= n.x ? 1 : -1;
+        }
+      } else {
+        n.x += n.vx; if (n.x < 380 || n.x > 2300 || bloq(n.x, n.y)) n.vx *= -1; n.dir = n.vx >= 0 ? 1 : -1;
+        if (Math.hypot(state.px - n.x, state.py - n.y) < 44 && n.chatT === 0) { n.chat = n.pregunta; n.chatT = 180; n.dir = state.px >= n.x ? 1 : -1; if (!n.pago) { n.pago = true; state.dinero += 50; guardarProgreso(); avisar(`💰 +$50 por hablar con ${n.nom}`); } }
+      }
     });
     gatos.forEach(g => { g.x += g.vx; if (g.x < 500 || g.x > 2100) g.vx *= -1; g.dir = g.vx >= 0 ? 1 : -1; });
 
@@ -252,7 +363,7 @@ function loop() {
     bancas.forEach(b => { if (Math.abs(b.x - state.px) <= 480 && Math.abs(b.y - state.py) <= 320) ent.push({ y: b.y, fn: () => drawDecoracionMundo(ctx, "banca", Math.round(b.x - cx), Math.round(b.y - cy)) }); });
     postes.forEach(p => { if (Math.abs(p.x - state.px) <= 500 && Math.abs(p.y - state.py) <= 340) ent.push({ y: p.y, fn: () => drawDecoracionMundo(ctx, "poste", Math.round(p.x - cx), Math.round(p.y - cy)) }); });
     gatos.forEach(g => { if (Math.abs(g.x - state.px) <= 480 && Math.abs(g.y - state.py) <= 320) ent.push({ y: g.y, fn: () => drawDecoracionMundo(ctx, "gato", Math.round(g.x - cx), Math.round(g.y - cy), g.dir) }); });
-    npcsActivos.forEach(n => { if (Math.abs(n.x - state.px) <= 460 && Math.abs(n.y - state.py) <= 320) ent.push({ y: n.y, fn: () => drawHumano64(ctx, Math.round(n.x - cx), Math.round(n.y - cy), Math.round(n.y - cy), 0, n.dir, state.t * 4, n.av, n.nom, n.chatT > 0 ? n.chat : "", n.pose, n.cara, n.item, true, 1) }); });
+    npcsActivos.forEach(n => { if (Math.abs(n.x - state.px) <= 560 && Math.abs(n.y - state.py) <= 420) ent.push({ y: n.y, fn: () => drawHumano64(ctx, Math.round(n.x - cx), Math.round(n.y - cy), Math.round(n.y - cy), 0, n.dir, state.t * 4, n.av, n.nom, n.chatT > 0 ? n.chat : "", n.pose, n.cara, n.item, true, 1) }); });
     remotos.forEach(r => ent.push({ y: r.y, fn: () => drawHumano64(ctx, Math.round(r.x - cx), Math.round(r.y - cy - r.z), Math.round(r.y - cy), r.z, r.dir, r.walk, r.av || state.av, r.nom, r.msg, r.pose || 0, r.cara || 0, r.item || 0, false, 1) }));
     ent.push({ y: state.py, fn: () => drawHumano64(ctx, Math.round(state.px - cx), Math.round(state.py - cy - state.pz), Math.round(state.py - cy), state.pz, state.dir, state.walk, state.av, myName, state.msgT > 0 ? state.msg : "", state.pose, state.cara, state.item, false, 1) });
     ent.sort((a, b) => a.y - b.y).forEach(o => o.fn());

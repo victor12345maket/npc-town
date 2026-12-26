@@ -51,10 +51,7 @@ const temasCasa = Array.of(
   { nom: "Moderno Oscuro", pared: "#e2e8f0", piso: "#334155" }
 );
 
-const casaJugadorEdif = {
-  id: "micasa", x: 1320, y: 1220, w: 176, h: 158,
-  tit: "MI CASA (PRIVADA)", cartelBg: "#15803d", cartelTxt: "#fef08a", esCasa: true
-};
+const casaJugadorEdif = { id: "micasa", x: 1320, y: 1220, w: 176, h: 158, tit: "MI CASA (PRIVADA)", cartelBg: "#15803d", cartelTxt: "#fef08a", esCasa: true };
 
 const edif = Array.of(
   casaJugadorEdif,
@@ -71,115 +68,70 @@ const edif = Array.of(
 );
 
 const npcs = Array.of(
-  {
-    nom: "Luna (Vecina)", x: 1300, y: 650, vx: 0.4, dir: 1, pose: 0, cara: 1, item: 3,
-    av: { piel: 0, peloCol: 4, peloEst: 1, ojos: 3, ropa: 7, pant: 3, acc: 4 },
-    personalidad: "Dulce, poética y muy amigable",
-    bando: "Vecina pacifista de la plaza",
-    opinion: "Ama las flores, las fuentes y hacer nuevos amigos en el pueblo",
-    pregunta: "¡Hola! Qué lindo día junto a la fuente ✨ Escríbeme algo en el chat 💬", chat: "", chatT: 0, pago: false
-  },
-  {
-    nom: "Leo (Vecino)", x: 1340, y: 1020, vx: -0.45, dir: -1, pose: 0, cara: 0, item: 0,
-    av: { piel: 1, peloCol: 0, peloEst: 4, ojos: 2, ropa: 2, pant: 0, acc: 1 },
-    personalidad: "Aventurero, bromista y energético",
-    bando: "Explorador de NPC Town",
-    opinion: "Cree que decorar tu casa con muebles de LEGO es lo mejor del mundo",
-    pregunta: "¡Ey vecino! Ya viste tu casa nueva al sur? Pulsa [H] para entrar 🏠", chat: "", chatT: 0, pago: false
-  },
-  {
-    nom: "Valeria", x: 1050, y: 1250, vx: 0.35, dir: 1, pose: 0, cara: 1, item: 2,
-    av: { piel: 2, peloCol: 2, peloEst: 3, ojos: 1, ropa: 4, pant: 1, acc: 2 },
-    personalidad: "Curiosa, intelectual y observadora",
-    bando: "Amante de los libros y el arte",
-    opinion: "Le encanta leer junto a los árboles rosas y prefiere la tranquilidad",
-    pregunta: "¡Me encanta pasear por el parque! ¿Cómo te llamas? 🌸", chat: "", chatT: 0, pago: false
-  },
-  {
-    nom: "Tomás", x: 1580, y: 1250, vx: -0.35, dir: -1, pose: 0, cara: 0, item: 1,
-    av: { piel: 3, peloCol: 1, peloEst: 0, ojos: 5, ropa: 3, pant: 2, acc: 0 },
-    personalidad: "Práctico, astuto y buen consejero",
-    bando: "Comerciante independiente",
-    opinion: "Piensa que ahorrar monedas charlando con todos es la clave del éxito",
-    pregunta: "Si hablas con los vecinos ganas +$50 para comprar muebles en IKEA 💰", chat: "", chatT: 0, pago: false
-  },
-  {
-    nom: "Coca-Cola", x: 1160, y: 935, vx: 0.4, dir: 1, pose: 0, cara: 1, item: 0,
-    av: { piel: 0, peloCol: 0, peloEst: 2, ojos: 0, ropa: 0, pant: 1, acc: 1 },
-    personalidad: "Orgulloso, carismático y competitivo",
-    bando: "Equipo Rojo Coca-Cola",
-    opinion: "Coca-Cola es la bebida reina indiscutible y Pepsi solo intenta imitarla",
-    pregunta: "¡Hola! Dime en el chat: ¿cuál es mejor, Coca-Cola o Pepsi? 🥤", chat: "", chatT: 0, pago: false
-  },
-  {
-    nom: "Pepsi", x: 1480, y: 935, vx: -0.4, dir: -1, pose: 0, cara: 1, item: 0,
-    av: { piel: 1, peloCol: 5, peloEst: 0, ojos: 1, ropa: 1, pant: 0, acc: 1 },
-    personalidad: "Rebelde, juvenil y sarcástico",
-    bando: "Equipo Azul Pepsi",
-    opinion: "Pepsi es más fresca y moderna que Coca-Cola",
-    pregunta: "¡Ey! Responde en el chat: ¿prefieres Pepsi o Coca-Cola? 💙", chat: "", chatT: 0, pago: false
-  },
-  {
-    nom: "PlayStation", x: 1020, y: 560, vx: 0.38, dir: 1, pose: 0, cara: 0, item: 0,
-    av: { piel: 2, peloCol: 1, peloEst: 4, ojos: 1, ropa: 6, pant: 1, acc: 3 },
-    personalidad: "Gamer apasionado y presumido",
-    bando: "Team PlayStation",
-    opinion: "Los juegos exclusivos de PlayStation son obras maestras superiores a Xbox",
-    pregunta: "Dime en el chat: ¿PlayStation o Xbox? 🎮", chat: "", chatT: 0, pago: false
-  },
-  {
-    nom: "Xbox", x: 1620, y: 560, vx: -0.38, dir: -1, pose: 0, cara: 1, item: 0,
-    av: { piel: 3, peloCol: 2, peloEst: 0, ojos: 2, ropa: 2, pant: 1, acc: 3 },
-    personalidad: "Gamer relajado y directo",
-    bando: "Team Xbox",
-    opinion: "Xbox Game Pass ofrece el mejor valor para jugar sin gastar de más",
-    pregunta: "¡Hola! Cuéntame en el chat: ¿Xbox o PlayStation? 💚", chat: "", chatT: 0, pago: false
-  },
-  {
-    nom: "Sofía (Café)", x: 800, y: 945, vx: 0.32, dir: 1, pose: 0, cara: 1, item: 1,
-    av: { piel: 1, peloCol: 0, peloEst: 1, ojos: 2, ropa: 2, pant: 2, acc: 0 },
-    personalidad: "Acogedora, atenta y entusiasta",
-    bando: "Barista de Starbucks",
-    opinion: "Un buen café o un pan dulce arregla cualquier mal día",
-    pregunta: "¡Hola! ¿Te provoca un café o un panecillo hoy? ☕🥐", chat: "", chatT: 0, pago: false
-  },
-  {
-    nom: "Mateo (DJ)", x: 1840, y: 945, vx: -0.32, dir: -1, pose: 0, cara: 1, item: 0,
-    av: { piel: 0, peloCol: 6, peloEst: 3, ojos: 2, ropa: 4, pant: 1, acc: 3 },
-    personalidad: "Fiestero, creativo y buena onda",
-    bando: "DJ oficial de Spotify",
-    opinion: "La vida sin música sería aburridísima; siempre busca recomendaciones de canciones",
-    pregunta: "¡Qué onda! Dime qué canción o género te gusta escuchar 🎶", chat: "", chatT: 0, pago: false
-  }
+  { nom: "Mateo (Genio)", iq: 165, x: 1360, y: 980, vx: -0.35, dir: -1, pose: 0, cara: 1, item: 0, av: { piel: 0, peloCol: 6, peloEst: 3, ojos: 2, ropa: 4, pant: 1, acc: 2 }, personalidad: "El habitante más inteligente de NPC Town, genio matemático y científico", bando: "Mente Brillante del pueblo", opinion: "Con su IQ de 165 siempre resuelve cualquier cálculo o pregunta difícil con exactitud", pregunta: "¡Hola! Soy Mateo (IQ 165) 🧠 Pregúntame matemáticas o ciencia", chat: "", chatT: 0, pago: false },
+  { nom: "Valeria", iq: 142, x: 1050, y: 1250, vx: 0.35, dir: 1, pose: 0, cara: 1, item: 2, av: { piel: 2, peloCol: 2, peloEst: 3, ojos: 1, ropa: 4, pant: 1, acc: 2 }, personalidad: "Súper inteligente, genio de los números y la lectura", bando: "Estudiosa del parque", opinion: "Le encanta resolver sumas, multiplicaciones y acertijos al instante", pregunta: "¡Hola! Soy Valeria (IQ 142) 📚 Pregúntame cualquier cuenta matemática", chat: "", chatT: 0, pago: false },
+  { nom: "Luna (Vecina)", iq: 102, x: 1300, y: 650, vx: 0.4, dir: 1, pose: 0, cara: 1, item: 3, av: { piel: 0, peloCol: 4, peloEst: 1, ojos: 3, ropa: 7, pant: 3, acc: 4 }, personalidad: "Dulce y soñadora, pero se distrae con las nubes y falla cuentas difíciles", bando: "Vecina pacifista de la plaza", opinion: "Prefiere las flores a las matemáticas y a veces duda sumando", pregunta: "¡Hola! Qué lindo día junto a la fuente ✨ Escríbeme algo 💬", chat: "", chatT: 0, pago: false },
+  { nom: "Leo (Vecino)", iq: 84, x: 1340, y: 1020, vx: -0.45, dir: -1, pose: 0, cara: 0, item: 0, av: { piel: 1, peloCol: 0, peloEst: 4, ojos: 2, ropa: 2, pant: 0, acc: 1 }, personalidad: "Aventurero y despistado, responde rápido sin pensar y se equivoca en cálculos", bando: "Explorador de NPC Town", opinion: "A veces dice que 2+2 da 5 por responder apurado", pregunta: "¡Ey vecino! Ya viste tu casa al sur? Pulsa [H] para entrar 🏠", chat: "", chatT: 0, pago: false },
+  { nom: "Tomás", iq: 125, x: 1580, y: 1250, vx: -0.35, dir: -1, pose: 0, cara: 0, item: 1, av: { piel: 3, peloCol: 1, peloEst: 0, ojos: 5, ropa: 3, pant: 2, acc: 0 }, personalidad: "Comerciante astuto, muy bueno contando dinero y precios", bando: "Comerciante independiente", opinion: "Sabe calcular muy bien porque siempre cuenta monedas", pregunta: "Habla con los vecinos para ganar +$50 y comprar en IKEA 💰", chat: "", chatT: 0, pago: false },
+  { nom: "Coca-Cola", iq: 95, x: 1160, y: 935, vx: 0.4, dir: 1, pose: 0, cara: 1, item: 0, av: { piel: 0, peloCol: 0, peloEst: 2, ojos: 0, ropa: 0, pant: 1, acc: 1 }, personalidad: "Carismático y competitivo, solo piensa en refrescos", bando: "Equipo Rojo Coca-Cola", opinion: "Coca-Cola es la bebida reina indiscutible", pregunta: "¡Hola! Dime en el chat: ¿Coca-Cola o Pepsi? 🥤", chat: "", chatT: 0, pago: false },
+  { nom: "Pepsi", iq: 92, x: 1480, y: 935, vx: -0.4, dir: -1, pose: 0, cara: 1, item: 0, av: { piel: 1, peloCol: 5, peloEst: 0, ojos: 1, ropa: 1, pant: 0, acc: 1 }, personalidad: "Rebelde y bromista, responde con humor y a veces se equivoca adrede", bando: "Equipo Azul Pepsi", opinion: "Pepsi es más fresca y moderna que Coca-Cola", pregunta: "¡Ey! Responde en el chat: ¿Pepsi o Coca-Cola? 💙", chat: "", chatT: 0, pago: false },
+  { nom: "PlayStation", iq: 112, x: 1020, y: 560, vx: 0.38, dir: 1, pose: 0, cara: 0, item: 0, av: { piel: 2, peloCol: 1, peloEst: 4, ojos: 1, ropa: 6, pant: 1, acc: 3 }, personalidad: "Gamer apasionado y presumido", bando: "Team PlayStation", opinion: "Los exclusivos de PlayStation son superiores a Xbox", pregunta: "Dime en el chat: ¿PlayStation o Xbox? 🎮", chat: "", chatT: 0, pago: false },
+  { nom: "Xbox", iq: 110, x: 1620, y: 560, vx: -0.38, dir: -1, pose: 0, cara: 1, item: 0, av: { piel: 3, peloCol: 2, peloEst: 0, ojos: 2, ropa: 2, pant: 1, acc: 3 }, personalidad: "Gamer relajado y directo", bando: "Team Xbox", opinion: "Xbox Game Pass ofrece el mejor valor para jugar", pregunta: "¡Hola! Cuéntame en el chat: ¿Xbox o PlayStation? 💚", chat: "", chatT: 0, pago: false },
+  { nom: "Sofía (Café)", iq: 115, x: 800, y: 945, vx: 0.32, dir: 1, pose: 0, cara: 1, item: 1, av: { piel: 1, peloCol: 0, peloEst: 1, ojos: 2, ropa: 2, pant: 2, acc: 0 }, personalidad: "Acogedora y entusiasta", bando: "Barista de Starbucks", opinion: "Un buen café arregla cualquier mal día", pregunta: "¡Hola! ¿Te provoca un café o un panecillo? ☕🥐", chat: "", chatT: 0, pago: false }
 );
 
-const frasesRespuesta = Array.of(
-  "¡Hola a todos en NPC Town! 👋",
-  "¡Para mí gana Coca-Cola! 🥤",
-  "¡Prefiero Pepsi sin duda! 💙",
-  "¡Estoy decorando mi casa con muebles nuevos! 🏠",
-  "¡Qué bonita está la plaza hoy! ✨"
-);
+const frasesRespuesta = Array.of("¡Hola a todos en NPC Town! 👋", "¡Para mí gana Coca-Cola! 🥤", "¡Prefiero Pepsi sin duda! 💙", "¡Estoy decorando mi casa con muebles nuevos! 🏠", "¡Qué bonita está la plaza hoy! ✨");
+
+function elegirNumeroRango(texto) {
+  const t = texto.toLowerCase();
+  if (!t.includes("numero") && !t.includes("número") && !t.includes("elige") && !t.includes("dime")) return null;
+  const r = t.match(/(?:del|entre|de)\s+(-?\d+)\s+(?:al|y|a|hasta)\s+(-?\d+)/);
+  if (!r) return null;
+  const n1 = Number(r[1]), n2 = Number(r[2]);
+  const min = Math.min(n1, n2), max = Math.max(n1, n2);
+  return { min, max, elegido: Math.floor(Math.random() * (max - min + 1)) + min };
+}
+
+function calcularMateTexto(texto) {
+  const limpio = texto.toLowerCase().replace(/más|mas/g, "+").replace(/menos/g, "-").replace(/por|x/g, "*").replace(/entre|dividido/g, "/");
+  const m = limpio.match(/(\d+(?:\.\d+)?)\s*([+\-*/])\s*(\d+(?:\.\d+)?)/);
+  if (!m) return null;
+  const a = Number(m[1]), op = m[2], b = Number(m[3]);
+  const res = op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : (b !== 0 ? Math.round((a / b) * 100) / 100 : "infinito");
+  return { expr: `${a} ${op} ${b}`, res };
+}
 
 function respuestaLocalNPC(npc, textoJugador) {
+  const azar = elegirNumeroRango(textoJugador);
+  if (azar) return `🎲 ¡Del ${azar.min} al ${azar.max} elijo el ${azar.elegido}! ✨`;
+  const mate = calcularMateTexto(textoJugador);
+  if (mate) {
+    if (npc.iq >= 130) return `¡Fácil! ${mate.expr} = ${mate.res} (IQ ${npc.iq}) 🧠✨`;
+    if (npc.iq >= 100) return `Mmm creo que ${mate.expr} da ${mate.res}... ¿o no? 🤔`;
+    const equivocado = typeof mate.res === "number" ? mate.res + 3 : 7;
+    return `¡Súper fácil! Da ${equivocado}... espera, ¿me equivoqué? 😅`;
+  }
   const t = textoJugador.toLowerCase();
   if (t.includes("hola") || t.includes("buenas") || t.includes("hey")) return `¡Hola ${myName}! ${npc.opinion.split(".")[0]} 😊`;
-  if (t.includes("coca")) return npc.nom === "Pepsi" ? "¡Traición! 😭 Prueba una Pepsi bien fría 💙" : "¡Esooo! Coca-Cola manda 🥤✨";
-  if (t.includes("pepsi")) return npc.nom === "Coca-Cola" ? "¡Nooo! 😱 Coca-Cola es la original ❤️" : "¡Team Pepsi al poder! 💙";
+  if (t.includes("coca")) return npc.nom === "Pepsi" ? "¡Traición! 😭 Prueba una Pepsi 💙" : "¡Esooo! Coca-Cola manda 🥤✨";
+  if (t.includes("pepsi")) return npc.nom === "Coca-Cola" ? "¡Nooo! 😱 Coca-Cola es mejor ❤️" : "¡Team Pepsi al poder! 💙";
   if (t.includes("play")) return npc.nom === "Xbox" ? "¡Xbox Game Pass le gana! 💚" : "¡Arriba PlayStation! 🎮💙";
-  if (t.includes("xbox")) return npc.nom === "PlayStation" ? "¡PlayStation tiene mejores exclusivos! 🎮" : "¡Aguante Xbox! 💚";
-  if (t.includes("casa") || t.includes("mueble")) return "¡Compra muebles en IKEA o LEGO Store al sur 🛋️!";
-  return `Como ${npc.bando}, te digo: ¡totalmente de acuerdo, ${myName}! ✨`;
+  if (t.includes("xbox")) return npc.nom === "PlayStation" ? "¡PlayStation tiene mejores juegos! 🎮" : "¡Aguante Xbox! 💚";
+  return `¡Qué buena charla, ${myName}! (${npc.bando}) ✨`;
 }
 
 async function preguntarIANPC(npc, textoJugador) {
-  const prompt = `Eres ${npc.nom} en el juego NPC Town. Personalidad: ${npc.personalidad}. Bando: ${npc.bando}. Opinión: ${npc.opinion}. El jugador ${myName} te dice: "${textoJugador}". Responde en español en primera persona, de forma natural, divertida y fiel a tu bando/opinión, en máximo 12 palabras y 1 emoji.`;
-  const baseUrl = "https://pollinations.ai";
+  if (elegirNumeroRango(textoJugador) || calcularMateTexto(textoJugador)) return respuestaLocalNPC(npc, textoJugador);
+  const nivel = npc.iq >= 150 ? "Eres un genio absoluto (IQ " + npc.iq + "), siempre respondes con precisión."
+    : npc.iq >= 125 ? "Eres muy inteligente (IQ " + npc.iq + "), respondes con claridad."
+    : "Tienes un IQ de " + npc.iq + ", así que si te hacen una pregunta difícil te equivocas o dudas de forma graciosa.";
+  const prompt = `Eres ${npc.nom} en NPC Town. IQ: ${npc.iq}. ${nivel} Personalidad: ${npc.personalidad}. Bando: ${npc.bando}. Opinión: ${npc.opinion}. El jugador ${myName} dice: "${textoJugador}". Responde en español en primera persona, máximo 11 palabras y 1 emoji.`;
+  const url = "https://pollinations.ai" + encodeURIComponent(prompt) + "?model=openai";
   try {
-    const res = await fetch(baseUrl + encodeURIComponent(prompt) + "?model=openai");
+    const res = await fetch(url);
     if (!res.ok) throw new Error("offline");
     const txt = (await res.text()).trim().replace(/^["']|["']$/g, "");
-    return txt.slice(0, 72) || respuestaLocalNPC(npc, textoJugador);
+    return txt.slice(0, 78) || respuestaLocalNPC(npc, textoJugador);
   } catch (_) {
     return respuestaLocalNPC(npc, textoJugador);
   }

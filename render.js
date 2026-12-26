@@ -5,7 +5,6 @@ function drawMuebleCasa(ctx, m) {
   const x = Math.round(m.x - w / 2), y = Math.round(m.y - h / 2);
   const px = (rx, ry, rw, rh, col) => { ctx.fillStyle = col; ctx.fillRect(x + rx, y + ry, rw, rh); };
 
-  // Sombra suave bajo el mueble
   ctx.fillStyle = "rgba(15, 23, 42, 0.35)";
   ctx.fillRect(x - 2, y + 3, w + 4, h);
 
@@ -14,51 +13,46 @@ function drawMuebleCasa(ctx, m) {
     px(2, 2, w - 4, h - 4, "#be185d");
     px(5, 5, w - 10, h - 10, "#f472b6");
     px(8, 8, w - 16, h - 16, "#fbcfe8");
-    // Flecos laterales pixel art
     for (let fy = 4; fy < h - 4; fy += 4) {
       px(-2, fy, 2, 2, "#fef08a");
       px(w, fy, 2, 2, "#fef08a");
     }
   } else if (m.id === "cama") {
     px(0, 0, w, h, "#1c1917");
-    px(2, 2, w - 4, h - 4, "#78350f"); // Marco madera
-    px(4, 4, w - 8, h - 8, "#dc2626"); // Cobija roja
-    px(4, 4, w - 8, 4, "#f87171");     // Luz cobija
-    px(4, h - 9, w - 8, 5, "#991b1b"); // Sombra cobija
-    // Doblez blanco y almohada esponjosa
+    px(2, 2, w - 4, h - 4, "#78350f");
+    px(4, 4, w - 8, h - 8, "#dc2626");
+    px(4, 4, w - 8, 4, "#f87171");
+    px(4, h - 9, w - 8, 5, "#991b1b");
     px(16, 4, 4, h - 8, "#f8fafc");
     px(5, 6, 10, h - 12, "#e2e8f0");
     px(6, 7, 8, h - 14, "#ffffff");
   } else if (m.id === "sofa") {
     px(0, 0, w, h, "#1c1917");
-    px(2, 2, w - 4, h - 4, "#1d4ed8"); // Respaldo
-    px(4, 3, w - 8, 5, "#60a5fa");     // Brillo respaldo
-    px(6, 9, w - 12, h - 12, "#2563eb"); // Cojines
-    px(Math.floor(w / 2) - 1, 9, 2, h - 12, "#1e3a8a"); // División cojines
-    px(2, 6, 5, h - 8, "#3b82f6");     // Reposabrazos izq
-    px(w - 7, 6, 5, h - 8, "#3b82f6"); // Reposabrazos der
+    px(2, 2, w - 4, h - 4, "#1d4ed8");
+    px(4, 3, w - 8, 5, "#60a5fa");
+    px(6, 9, w - 12, h - 12, "#2563eb");
+    px(Math.floor(w / 2) - 1, 9, 2, h - 12, "#1e3a8a");
+    px(2, 6, 5, h - 8, "#3b82f6");
+    px(w - 7, 6, 5, h - 8, "#3b82f6");
   } else if (m.id === "mesa") {
     px(0, 0, w, h, "#1c1917");
     px(2, 2, w - 4, h - 6, "#92400e");
     px(4, 4, w - 8, h - 10, "#d97706");
-    px(6, 6, w - 12, 4, "#fbbf24");    // Brillo superficie
-    px(4, h - 5, 5, 5, "#451a03");     // Pata izq
-    px(w - 9, h - 5, 5, 5, "#451a03"); // Pata der
-    // Detalle encima: librito y taza
+    px(6, 6, w - 12, 4, "#fbbf24");
+    px(4, h - 5, 5, 5, "#451a03");
+    px(w - 9, h - 5, 5, 5, "#451a03");
     px(10, 8, 8, 6, "#38bdf8");
     px(w - 16, 9, 5, 5, "#ffffff");
   } else if (m.id === "tv") {
     px(0, 0, w, h - 4, "#090d16");
     px(2, 2, w - 4, h - 8, "#1e293b");
-    px(4, 4, w - 8, h - 12, "#0284c7"); // Pantalla encendida
-    px(6, 6, 14, 4, "#7dd3fc");         // Reflejo cristal
-    px(Math.floor(w / 2) - 6, h - 4, 12, 4, "#334155"); // Base soporte
+    px(4, 4, w - 8, h - 12, "#0284c7");
+    px(6, 6, 14, 4, "#7dd3fc");
+    px(Math.floor(w / 2) - 6, h - 4, 12, 4, "#334155");
   } else if (m.id === "planta") {
-    // Maceta terracota con borde
     px(4, h - 13, w - 8, 13, "#1c1917");
     px(5, h - 12, w - 10, 11, "#b45309");
     px(4, h - 13, w - 8, 3, "#d97706");
-    // Hojas frondosas en 3 tonos
     px(2, 3, w - 4, h - 15, "#14532d");
     px(4, 2, w - 8, h - 16, "#16a34a");
     px(6, 0, w - 12, h - 19, "#4ade80");
@@ -78,49 +72,55 @@ function drawMuebleCasa(ctx, m) {
     px(0, 0, w, h, "#090d16");
     px(2, 2, w - 4, h - 4, "#78350f");
     px(4, 4, w - 8, 8, "#92400e");
-    px(3, h - 11, w - 6, 8, "#f8fafc"); // Teclas blancas
-    for (let tx = 6; tx < w - 8; tx += 5) px(tx, h - 11, 2, 4, "#0f172a"); // Teclas negras
+    px(3, h - 11, w - 6, 8, "#f8fafc");
+    for (let tx = 6; tx < w - 8; tx += 5) px(tx, h - 11, 2, 4, "#0f172a");
   }
 }
 
-// Dibujo HD Pixel Art de Edificios con ladrillos, toldos, ventanas con reflejo y faroles
 function drawEdificioHD(ctx, e, sx, sy) {
   const hw = e.w / 2;
   const px = (rx, ry, rw, rh, col) => { ctx.fillStyle = col; ctx.fillRect(sx + rx, sy + ry, rw, rh); };
 
-  // Contorno y fachada de ladrillo terracota con textura
   px(-hw, -e.h, e.w, e.h, "#1c1917");
   px(-hw + 2, -e.h + 46, e.w - 4, e.h - 48, e.esCasa ? "#b45309" : "#9c523b");
   for (let ly = -e.h + 52; ly < -6; ly += 8) {
     px(-hw + 3, ly, e.w - 6, 2, e.esCasa ? "#92400e" : "#7c3f2c");
+    for (let lx = -hw + 8 + ((ly / 8) % 2) * 12; lx < hw - 10; lx += 24) {
+      px(lx, ly + 2, 2, 6, e.esCasa ? "#92400e" : "#7c3f2c");
+    }
   }
 
-  // Tejado de madera con tejas y cornisa
-  px(-hw + 2, -e.h + 2, e.w - 4, 44, e.esCasa ? "#15803d" : "#8c6d46");
-  px(-hw + 4, -e.h + 4, e.w - 8, 20, e.esCasa ? "#22c55e" : "#a8875b");
+  px(-hw + 2, -e.h + 2, e.w - 4, 44, e.esCasa ? "#15803d" : "#78350f");
+  px(-hw + 4, -e.h + 4, e.w - 8, 18, e.esCasa ? "#22c55e" : "#a16207");
+  for (let tx = -hw + 6; tx < hw - 8; tx += 14) {
+    px(tx, -e.h + 24, 10, 16, e.esCasa ? "#166534" : "#92400e");
+  }
   px(-hw, -e.h + 44, e.w, 4, "#451a03");
 
-  // Ventanas detalladas con marco blanco y reflejo celeste
-  const drawVent = (vx, vy) => {
+  const drawVent = (vx, vy, flores) => {
     px(vx - 12, vy - 12, 24, 24, "#1c1917");
     px(vx - 10, vy - 10, 20, 20, "#f8fafc");
     px(vx - 8, vy - 8, 16, 16, "#334155");
     px(vx - 6, vy - 6, 6, 6, "#7dd3fc");
     px(vx - 1, vy - 8, 2, 16, "#f8fafc");
     px(vx - 8, vy - 1, 16, 2, "#f8fafc");
+    if (flores) {
+      px(vx - 11, vy + 10, 22, 5, "#78350f");
+      px(vx - 9, vy + 8, 18, 3, "#22c55e");
+      px(vx - 7, vy + 7, 3, 3, "#f43f5e");
+      px(vx + 3, vy + 7, 3, 3, "#facc15");
+    }
   };
-  Array.of(-50, 0, 50).forEach(ox => drawVent(ox, -e.h + 26));
-  Array.of(-50, 0, 50).forEach(ox => drawVent(ox, -e.h + 76));
-  drawVent(-54, -26);
-  drawVent(54, -26);
+  Array.of(-50, 0, 50).forEach(ox => drawVent(ox, -e.h + 26, false));
+  Array.of(-50, 0, 50).forEach(ox => drawVent(ox, -e.h + 82, true));
+  drawVent(-54, -26, true);
+  drawVent(54, -26, true);
 
-  // Toldo rayado sobre la entrada
   for (let tx = -42; tx < 42; tx += 12) {
-    px(tx, -48, 6, 7, e.cartelBg);
-    px(tx + 6, -48, 6, 7, "#ffffff");
+    px(tx, -48, 6, 8, e.cartelBg);
+    px(tx + 6, -48, 6, 8, "#ffffff");
   }
 
-  // Puerta de madera con cristal y felpudo rojo
   px(-18, -42, 36, 42, "#1c1917");
   px(-16, -40, 32, 40, "#78350f");
   px(-12, -36, 24, 34, "#bae6fd");
@@ -129,7 +129,6 @@ function drawEdificioHD(ctx, e, sx, sy) {
   px(-16, 2, 32, 10, "#dc2626");
   px(-14, 3, 28, 8, "#ef4444");
 
-  // Cartel luminoso grande y legible de la empresa
   px(-70, -72, 140, 22, "#090d16");
   px(-68, -70, 136, 18, e.cartelBg);
   ctx.strokeStyle = "#ffffff";
@@ -140,7 +139,6 @@ function drawEdificioHD(ctx, e, sx, sy) {
   ctx.fillText(e.tit, sx - e.tit.length * 3, sy - 57);
 }
 
-// Dibujo HD Pixel Art de Árboles frondosos, Fuentes, Bancas y Postes con Farol
 function drawDecoracionMundo(ctx, tipo, sx, sy, extra) {
   const px = (rx, ry, rw, rh, col) => { ctx.fillStyle = col; ctx.fillRect(sx + rx, sy + ry, rw, rh); };
 

@@ -6,27 +6,46 @@
   <title>NPC Town — Pixel Art 64x64 Social MMORPG</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#92400e" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <div class="app">
     <header class="topbar">
       <div class="brand">
         🏮 <strong>NPC Town</strong>
-        <span class="badge" id="netBadge">Modo Solo (10 NPCs)</span>
+        <span class="badge" id="netBadge">Srv #1 · 1 Jugador</span>
         <span class="badge" id="coinBadge" style="background:#78350f;border-color:#facc15;color:#fef08a;">💰 $500</span>
       </div>
       <div class="controls-bar">
-        <input type="text" id="nameInput" maxlength="14" placeholder="Tu nombre..." />
+        <button id="btnServers" class="btn amber">🌐 Servidores</button>
         <button id="btnAvatar" class="btn purple">🎨 Avatar [P]</button>
         <button id="btnHouse" class="btn green">🏠 Mi Casa [H]</button>
         <button id="btnBuild" class="btn blue">🪑 Muebles/Tienda [B]</button>
-        <button id="btnDoor" class="btn amber">🚪 Entrar/Salir [R]</button>
+        <button id="btnDoor" class="btn amber">🚪 Puerta [R]</button>
       </div>
     </header>
 
     <main class="stage">
       <canvas id="gameCanvas" width="768" height="432"></canvas>
+
+      <div id="startOverlay" class="overlay">
+        <div class="menu-box">
+          <h2>🏮 Bienvenido a NPC Town</h2>
+          <div class="menu-grid">
+            <div class="menu-col">
+              <h3>1. Tu Personaje</h3>
+              <input type="text" id="startName" maxlength="14" placeholder="Tu nombre..." />
+              <canvas id="previewCanvas" width="120" height="110"></canvas>
+              <div id="avatarControls" class="av-btns"></div>
+            </div>
+            <div class="menu-col">
+              <h3>2. Elige Servidor (1 - 15)</h3>
+              <div id="serverList" class="srv-list"></div>
+              <button id="btnPlayNow" class="btn green play-big">▶ Entrar al Servidor #1</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </main>
 
     <div class="touch-pad">
@@ -43,14 +62,14 @@
     </div>
 
     <footer class="chatbar">
-      <input type="text" id="chatInput" maxlength="70" placeholder="Escribe en el chat de NPC Town y pulsa Enter..." />
+      <input type="text" id="chatInput" maxlength="70" placeholder="Di un nombre o 'todos' en el chat para hablar con ellos..." />
       <button id="btnSend" class="btn amber">Enviar 💬</button>
     </footer>
   </div>
 
-  <script src="data.js?v=3"></script>
-  <script src="render.js?v=3"></script>
-  <script src="game.js?v=3"></script>
+  <script src="data.js?v=4"></script>
+  <script src="render.js?v=4"></script>
+  <script src="game.js?v=4"></script>
   <script>
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");
   </script>

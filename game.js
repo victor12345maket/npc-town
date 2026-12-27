@@ -263,12 +263,25 @@ function loop() {
   npcs.forEach(n => {
     const casaPropia = edif.find(e => e.id.startsWith("casa") && e.jefe.toLowerCase().startsWith(n.nom.split("(")[0].trim().toLowerCase()));
     if (casaPropia) {
-      if (n.cicloCasa === undefined) { n.cicloCasa = 0; n.enCasa = false; }
+      if (n.cicloCasa === undefined) { n.cicloCasa = 0; n.enCasa = false; n.yendoACasa = false; }
       n.cicloCasa++;
-      if (!n.enCasa && n.cicloCasa > 850 && state.interior?.id !== casaPropia.id) {
-        n.enCasa = true; n.cicloCasa = 0; casaPropia.jx = 384; casaPropia.jy = 240;
-      } else if (n.enCasa && n.cicloCasa > 750 && state.interior?.id !== casaPropia.id) {
-        n.enCasa = false; n.cicloCasa = 0; n.x = casaPropia.x; n.y = casaPropia.y + 24; n.chat = "¡Salí a pasear! ☀️"; n.chatT = 140;
+      if (!n.enCasa && n.cicloCasa > 900) n.yendoACasa = true;
+      if (n.yendoACasa && !n.enCasa) {
+        const tx = casaPropia.x, ty = casaPropia.y + 18;
+        const dx = tx - n.x, dy = ty - n.y, dist = Math.hypot(dx, dy);
+        if (dist > 10) {
+          n.x += (dx / dist) * 1.4; n.y += (dy / dist) * 1.4; n.dir = dx >= 0 ? 1 : -1;
+        } else {
+          n.enCasa = true; n.yendoACasa = false; n.cicloCasa = 0; casaPropia.jx = 384; casaPropia.jy = 330;
+        }
+      } else if (n.enCasa && n.cicloCasa > 750) {
+        if (state.interior?.id === casaPropia.id) {
+          const dx = 384 - casaPropia.jx, dy = 345 - casaPropia.jy, d = Math.hypot(dx, dy);
+          if (d > 8) { casaPropia.jx += (dx / d) * 1.3; casaPropia.jy += (dy / d) * 1.3; }
+          else { n.enCasa = false; n.cicloCasa = 0; n.x = casaPropia.x; n.y = casaPropia.y + 22; n.chat = "¡Salí a dar un paseo! ☀️"; n.chatT = 140; }
+        } else {
+          n.enCasa = false; n.cicloCasa = 0; n.x = casaPropia.x; n.y = casaPropia.y + 22;
+        }
       }
     }
   });
@@ -306,17 +319,16 @@ function loop() {
       const dueno = npcs.find(n => loc.jefe.toLowerCase().startsWith(n.nom.split("(")[0].trim().toLowerCase()));
       const avJefe = dueno ? dueno.av : { piel: 1, peloCol: 1, peloEst: 0, ojos: 1, ropa: loc.ropaJefe, pant: 1, acc: 2 };
       const esCasaVecino = loc.id.startsWith("casa");
-      if (esCasaVecino) {
+      if (esCasaVecino && dueno && dueno.enCasa && dueno.cicloCasa <= 750) {
         if (!loc.jx) { loc.jx = 384; loc.jy = 240; loc.jvx = 0.85; loc.jdir = 1; }
         loc.jx += loc.jvx;
         if (loc.jx < 250 || loc.jx > 465) { loc.jvx *= -1; loc.jdir = loc.jvx >= 0 ? 1 : -1; }
       }
-      const jx = esCasaVecino ? Math.round(loc.jx) : 384;
-      const jy = esCasaVecino ? loc.jy : 210;
-      const jdir = esCasaVecino ? loc.jdir : 1;
+      const jx = esCasaVecino ? Math.round(loc.jx || 384) : 384;
+      const jy = esCasaVecino ? (loc.jy || 240) : 210;
+      const jdir = esCasaVecino ? (loc.jdir || 1) : 1;
       const jwalk = esCasaVecino ? state.t * 4 : 0;
-      if (!esCasaVecino || !dueno || dueno.enCasa || state.interior?.id === loc.id) {
-        if (dueno) dueno.enCasa = true;
+      if (!esCasaVecino || !dueno || dueno.enCasa) {
         drawHumano64(ctx, jx, jy, jy, 0, jdir, jwalk, avJefe, loc.jefe, loc.msgJefe, 0, 1, 0, true, 1, false);
       }
       drawHumano64(ctx, Math.round(state.ix), Math.round(state.iy - state.pz), Math.round(state.iy), state.pz, state.dir, state.walk, state.av, myName, state.msgT > 0 ? state.msg : "", state.pose, state.cara, state.item, false, 1, state.comiendoT > 0);
@@ -346,7 +358,7 @@ function loop() {
         const dx = n.metaX - n.x, dy = n.metaY - n.y, dist = Math.hypot(dx, dy);
         if (dist > 6) { n.x += (dx / dist) * 2.1; n.y += (dy / dist) * 2.1; n.dir = dx >= 0 ? 1 : -1; }
         else { n.dir = state.px >= n.x ? 1 : -1; }
-      } else {
+      } else if (!n.yendoACasa) {
         n.x += n.vx; if (n.x < 380 || n.x > 2300 || bloq(n.x, n.y)) n.vx *= -1; n.dir = n.vx >= 0 ? 1 : -1;
         if (Math.hypot(state.px - n.x, state.py - n.y) < 44 && n.chatT === 0) { n.chat = n.pregunta; n.chatT = 180; n.dir = state.px >= n.x ? 1 : -1; if (!n.pago) { n.pago = true; state.dinero += 50; guardarProgreso(); avisar(`💰 +$50 por hablar con ${n.nom}`); } }
       }

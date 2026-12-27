@@ -86,12 +86,7 @@ const renderListaServidores = () => {
     const row = document.createElement("div");
     row.className = "srv-item" + (s === srvActual ? " active" : "");
     row.innerHTML = `<span>🌐 Servidor #${s}</span><span>${jug === 1 ? "1 jugador (Tú)" : jug + " jugadores"}</span>`;
-    row.onclick = () => {
-      srvActual = s;
-      remotos.clear();
-      btnPlayNow.textContent = `▶ Entrar al Servidor #${srvActual}`;
-      renderListaServidores();
-    };
+    row.onclick = () => { srvActual = s; remotos.clear(); btnPlayNow.textContent = `▶ Entrar al Servidor #${srvActual}`; renderListaServidores(); };
     serverList.appendChild(row);
   }
 };
@@ -107,57 +102,81 @@ const bancas = Array.of({ x: 1220, y: 565 }, { x: 1420, y: 565 }, { x: 1220, y: 
 const postes = Array.of({ x: 420, y: 905 }, { x: 610, y: 905 }, { x: 800, y: 905 }, { x: 990, y: 905 }, { x: 1180, y: 905 }, { x: 1370, y: 905 }, { x: 1560, y: 905 }, { x: 1750, y: 905 }, { x: 1940, y: 905 }, { x: 2130, y: 905 });
 const gatos = Array.of({ x: 1360, y: 920, vx: 0.35, dir: 1 }, { x: 1020, y: 920, vx: -0.35, dir: -1 }, { x: 1300, y: 640, vx: 0.3, dir: 1 });
 const keys = {};
+const comerAlgo = () => {
+  const loc = state.interior;
+  if (loc?.id === "panaderia") { state.item = 4; state.msg = "🥐 ¡Mmm croissant recién horneado! +$10"; }
+  else if (loc?.id === "starbucks") { state.item = 1; state.msg = "☕ ¡Delicioso café Starbucks! +$10"; }
+  else if (loc?.id === "cocacola") { state.item = 5; state.msg = "🥤 ¡Qué refrescante Coca-Cola! +$10"; }
+  else if (loc?.id === "pepsi") { state.item = 6; state.msg = "💙 ¡Qué refrescante Pepsi! +$10"; }
+  else {
+    if (state.item === 0) state.item = 4;
+    state.msg = state.item === 1 ? "☕ ¡Rico café!" : state.item === 2 ? "🍨 ¡Rico helado!" : state.item === 5 ? "🥤 ¡Coca-Cola fría!" : state.item === 6 ? "💙 ¡Pepsi fría!" : "🥐 ¡Rico croissant!";
+  }
+  state.comiendoT = 55;
+  state.msgT = 120;
+  state.dinero += 10;
+  nota(659.25, 0.2);
+  guardarProgreso();
+};
 window.addEventListener("keydown", e => {
   if (enMenu || document.activeElement === chatInput || document.activeElement === startName) {
     if (e.key === "Enter" && document.activeElement === chatInput) enviarChat();
     return;
   }
+  if (e.key === "Enter") { e.preventDefault(); if (state.cd === 0) { comerAlgo(); state.cd = 20; } return; }
   if ("ArrowUp,ArrowDown,ArrowLeft,ArrowRight, ,p,P,e,E,f,F,g,G,c,C,r,R,h,H,b,B,q,Q,x,X,v,V,1,2,3,4,5,6,7,8".split(",").includes(e.key)) { e.preventDefault(); Reflect.set(keys, e.key, true); }
 });
 window.addEventListener("keyup", e => Reflect.set(keys, e.key, false));
-const comerAlgo = () => {
-  if (state.item === 0) state.item = 2;
-  state.comiendoT = 45;
-  state.msg = state.item === 1 ? "☕ ¡Qué rico café!" : "🍨 ¡Delicioso helado! +$10";
-  state.msgT = 110;
-  state.dinero += 10;
-  nota(659.25, 0.2);
-  guardarProgreso();
-};
 const enviarChat = () => {
   const txt = chatInput.value.trim();
   if (txt) {
     state.msg = txt; state.msgT = 180; state.cara = 1; chatInput.value = "";
     const low = txt.toLowerCase();
-    const realesOnline = 1 + remotos.size;
-    const activos = npcs.slice(0, Math.max(0, 11 - realesOnline));
-    const esTodos = low.includes("todos");
-    const nombrados = activos.filter(n => {
-      const base = n.nom.split("(")[0].trim().toLowerCase();
-      return low.includes(base) || low.includes(n.nom.toLowerCase());
-    });
-    let destinatarios = Array.of();
-    if (esTodos) { destinatarios = activos; avisar("📢 ¡Todos los vecinos vienen a saludarte!"); }
-    else if (nombrados.length > 0) destinatarios = nombrados;
-    else { const cerca = activos.find(n => Math.hypot(state.px - n.x, state.py - n.y) < 145); if (cerca) destinatarios = Array.of(cerca); }
-    destinatarios.forEach((npc, idx) => {
-      if (esTodos) {
-        const ang = (idx / Math.max(1, destinatarios.length)) * Math.PI * 2;
-        npc.metaX = state.px + Math.cos(ang) * 68;
-        npc.metaY = state.py + Math.sin(ang) * 46;
-        npc.reunirT = 280;
-      }
-      npc.chat = "💭 Pensando...";
-      npc.chatT = 150;
-      npc.dir = state.px >= npc.x ? 1 : -1;
-      setTimeout(() => {
-        preguntarIANPC(npc, txt).then(respuesta => {
-          npc.chat = respuesta;
-          npc.chatT = 240;
-          if (!npc.pago) { npc.pago = true; state.dinero += 50; guardarProgreso(); avisar(`💰 +$50 por charlar con ${npc.nom}`); }
-        });
-      }, idx * 160);
-    });
+    if (state.interior && !state.interior.esCasa) {
+      const loc = state.interior;
+      loc.msgJefe = "💭 Pensando...";
+      const jefeObj = {
+        nom: loc.jefe,
+        iq: loc.iqJefe || 110,
+        personalidad: `Encargado amable de ${loc.tit} en NPC Town`,
+        bando: `Equipo ${loc.tit}`,
+        opinion: `En ${loc.tit} tenemos lo mejor del pueblo`
+      };
+      preguntarIANPC(jefeObj, txt).then(resp => {
+        loc.msgJefe = resp;
+        if (!loc.pago) { loc.pago = true; state.dinero += 50; guardarProgreso(); avisar(`💰 +$50 por charlar con ${loc.jefe}`); }
+      });
+    } else {
+      const realesOnline = 1 + remotos.size;
+      const activos = npcs.slice(0, Math.max(0, 11 - realesOnline));
+      const esTodos = low.includes("todos");
+      const nombrados = activos.filter(n => {
+        const base = n.nom.split("(")[0].trim().toLowerCase();
+        return low.includes(base) || low.includes(n.nom.toLowerCase());
+      });
+      let destinatarios = Array.of();
+      if (esTodos) { destinatarios = activos; avisar("📢 ¡Todos los vecinos vienen a saludarte!"); }
+      else if (nombrados.length > 0) destinatarios = nombrados;
+      else { const cerca = activos.find(n => Math.hypot(state.px - n.x, state.py - n.y) < 145); if (cerca) destinatarios = Array.of(cerca); }
+      destinatarios.forEach((npc, idx) => {
+        if (esTodos) {
+          const ang = (idx / Math.max(1, destinatarios.length)) * Math.PI * 2;
+          npc.metaX = state.px + Math.cos(ang) * 68;
+          npc.metaY = state.py + Math.sin(ang) * 46;
+          npc.reunirT = 280;
+        }
+        npc.chat = "💭 Pensando...";
+        npc.chatT = 150;
+        npc.dir = state.px >= npc.x ? 1 : -1;
+        setTimeout(() => {
+          preguntarIANPC(npc, txt).then(respuesta => {
+            npc.chat = respuesta;
+            npc.chatT = 240;
+            if (!npc.pago) { npc.pago = true; state.dinero += 50; guardarProgreso(); avisar(`💰 +$50 por charlar con ${npc.nom}`); }
+          });
+        }, idx * 160);
+      });
+    }
   }
   chatInput.blur();
 };
@@ -203,7 +222,8 @@ function loop() {
   }
   const getK = k => Boolean(Reflect.get(keys, k));
   const izq = getK("ArrowLeft") || getK("a") || getK("A"), der = getK("ArrowRight") || getK("d") || getK("D"), arr = getK("ArrowUp") || getK("w") || getK("W"), abj = getK("ArrowDown") || getK("s") || getK("S");
-  if (state.cd > 0) state.cd--; if (state.msgT > 0) state.msgT--; if (state.notiT > 0) state.notiT--; if (state.comiendoT > 0) state.comiendoT--;
+  if (state.cd > 0) state.cd--; if (state.msgT > 0) state.msgT--; if (state.notiT > 0) state.notiT--;
+  if (state.comiendoT > 0) { state.comiendoT--; if (state.comiendoT === 0) state.item = 0; }
   if ((getK("p") || getK("P")) && state.cd === 0) { state.editor = !state.editor; state.modoTienda = false; state.modoConstruir = false; state.cd = 14; }
   if ((getK("h") || getK("H")) && state.cd === 0) { state.interior = casaJugadorEdif; state.ix = 384; state.iy = 320; state.editor = false; state.modoTienda = false; state.cd = 16; avisar("🏠 Pulsa [B] para decorar o [V] para estilo"); }
   const puertaCerca = edif.find(e => Math.hypot(state.px - e.x, state.py - (e.y + 12)) < 42);
@@ -224,7 +244,7 @@ function loop() {
       "1,2,3,4,5,6,7,8".split(",").forEach((n, idx) => { if (getK(n) && state.cd === 0 && idx < state.inventario.length) { state.selIdx = idx; state.cd = 10; } });
     } else {
       if ((getK("e") || getK("E")) && state.cd === 0) { state.pose = (state.pose + 1) % 3; state.cara = state.pose === 2 ? 4 : 0; state.cd = 14; }
-      if ((getK("g") || getK("G")) && state.cd === 0) { state.item = (state.item + 1) % 4; state.cd = 14; }
+      if ((getK("g") || getK("G")) && state.cd === 0) { state.item = (state.item + 1) % 7; state.cd = 14; }
       if ((getK("c") || getK("C")) && state.cd === 0) { comerAlgo(); state.cd = 20; }
       if ((getK("f") || getK("F")) && state.cd === 0) { state.msg = state.interior && !state.interior.esCasa ? state.interior.msgJefe : frasesRespuesta.at(Math.floor(Math.random() * frasesRespuesta.length)); state.msgT = 160; state.cara = 1; state.cd = 16; }
       "1,2,3,4,5".split(",").forEach((n, idx) => { if (getK(n) && state.cd === 0) { state.msg = frasesRespuesta.at(idx); state.msgT = 150; state.cara = 1; state.cd = 14; } });

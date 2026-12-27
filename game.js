@@ -138,22 +138,27 @@ const enviarMsgCelular = () => {
   phoneInput.value = "";
   const low = txt.toLowerCase();
   const esPedido = /delivery|traeme|tráeme|manda|envia|envía|quiero|pido|pan|croissant|cafe|café|pepsi|coca|helado/.test(low);
-  if (esPedido) {
+   if (esPedido) {
     const prod = low.includes("pepsi") ? 6 : low.includes("coca") ? 5 : (low.includes("cafe") || low.includes("café")) ? 1 : low.includes("helado") ? 2 : 4;
+    const tiendaId = prod === 6 ? "pepsi" : prod === 5 ? "cocacola" : prod === 1 ? "starbucks" : "panaderia";
     const trabaja = /pepsi|coca|sofía|sofia|tomás|tomas/.test(npc.nom.toLowerCase());
     npc.enCasa = false;
     npc.deliveryProd = prod;
-    npc.reunirT = 600;
-    npc.chat = trabaja ? "🛵 ¡Llevando delivery!" : "😒 Gastando $3 por tu culpa...";
+    npc.deliveryFase = "tienda";
+    npc.deliveryTienda = edif.find(e => e.id === tiendaId) || edif.at(4);
+    npc.deliveryDest = null;
+    npc.reunirT = 1800;
+    npc.chat = trabaja ? "🛵 ¡Voy a la tienda por tu pedido!" : "😒 Gastando $3 por tu culpa...";
     npc.chatT = 220;
     const msgResp = trabaja
-      ? `🛵 ¡Pedido recibido, ${myName}! Voy corriendo a llevártelo 💨`
-      : `😒 Ya te la compro... por tu culpa gastaré 3 dólares 💸`;
+      ? `🛵 ¡Voy corriendo a ${npc.deliveryTienda.tit} por tu pedido! 💨`
+      : `😒 Ya te la compro en ${npc.deliveryTienda.tit}... por tu culpa gastaré 3 dólares 💸`;
     lista.push({ de: "npc", txt: msgResp });
     renderPhoneChat();
-    avisar(trabaja ? `🛵 ¡${npc.nom} va en camino con tu delivery!` : `💸 ${npc.nom} fue a comprártelo refunfuñando...`);
+    avisar(`🛵 ${npc.nom} va corriendo a ${npc.deliveryTienda.tit}...`);
     return;
   }
+
   lista.push({ de: "npc", txt: "💭 Escribiendo..." });
   renderPhoneChat();
   preguntarIANPC(npc, txt).then(resp => {

@@ -53,11 +53,13 @@ const state = {
   inventario: savedData?.inventario || Array.of("alfombra", "planta"),
   mueblesCasa: savedData?.mueblesCasa || Array.of({ id: "alfombra", x: 384, y: 260, rot: 0 }, { id: "planta", x: 185, y: 185, rot: 0 }),
   temaIdx: savedData?.temaIdx || 0,
+  petTipo: savedData?.petTipo ?? 1,
+  petX: 1295, petY: 995, petDir: 1, petWalk: 0, ipetX: 360, ipetY: 325,
   modoTienda: false, modoConstruir: false, selIdx: 0, rotActual: 0, noti: "", notiT: 0
 };
 const guardarProgreso = () => {
   coinBadge.textContent = `💰 $${state.dinero}`;
-  try { localStorage.setItem("npctown_save_v1", JSON.stringify({ av: state.av, dinero: state.dinero, inventario: state.inventario, mueblesCasa: state.mueblesCasa, temaIdx: state.temaIdx })); } catch (_) {}
+  try { localStorage.setItem("npctown_save_v1", JSON.stringify({ av: state.av, dinero: state.dinero, inventario: state.inventario, mueblesCasa: state.mueblesCasa, temaIdx: state.temaIdx, petTipo: state.petTipo })); } catch (_) {}
 };
 guardarProgreso();
 const avControls = document.getElementById("avatarControls");
@@ -96,6 +98,81 @@ startName.addEventListener("input", () => { myName = startName.value.trim() || "
 btnPlayNow.onclick = () => { myName = startName.value.trim() || "Vecino"; enMenu = false; startOverlay.classList.add("hidden"); };
 document.getElementById("btnServers").onclick = () => { enMenu = true; renderListaServidores(); startOverlay.classList.remove("hidden"); };
 const avisar = txt => { state.noti = txt; state.notiT = 130; };
+
+// Lógica del Celular NexoTel 5G (Contactos IA + Minijuego + Mascota)
+const phoneModal = document.getElementById("phoneModal");
+const phoneContactSel = document.getElementById("phoneContactSel");
+const phoneMsgs = document.getElementById("phoneMsgs");
+const phoneInput = document.getElementById("phoneInput");
+const phoneCanvas = document.getElementById("phoneCanvas");
+const phCtx = phoneCanvas.getContext("2d");
+const miniScoreEl = document.getElementById("miniScore");
+const historialCel = new Map();
+npcs.forEach((n, idx) => {
+  const opt = document.createElement("option");
+  opt.value = idx;
+  opt.textContent = `${n.nom} (IQ ${n.iq})`;
+  phoneContactSel.appendChild(opt);
+  historialCel.set(idx, Array.of({ de: "npc", txt: n.pregunta }));
+});
+const renderPhoneChat = () => {
+  const idx = Number(phoneContactSel.value);
+  const lista = historialCel.get(idx) || Array.of();
+  phoneMsgs.innerHTML = "";
+  lista.forEach(m => {
+    const div = document.createElement("div");
+    div.className = m.de === "yo" ? "pmsg-yo" : "pmsg-npc";
+    div.textContent = m.txt;
+    phoneMsgs.appendChild(div);
+  });
+  phoneMsgs.scrollTop = phoneMsgs.scrollHeight;
+};
+phoneContactSel.onchange = renderPhoneChat;
+renderPhoneChat();
+const enviarMsgCelular = () => {
+  const txt = phoneInput.value.trim();
+  if (!txt) return;
+  const idx = Number(phoneContactSel.value);
+  const npc = npcs.at(idx);
+  const lista = historialCel.get(idx);
+  lista.push({ de: "yo", txt });
+  lista.push({ de: "npc", txt: "💭 Escribiendo..." });
+  phoneInput.value = "";
+  renderPhoneChat();
+  preguntarIANPC(npc, txt).then(resp => {
+    lista.pop();
+    lista.push({ de: "npc", txt: resp });
+    renderPhoneChat();
+  });
+};
+document.getElementById("phoneSend").onclick = enviarMsgCelular;
+phoneInput.addEventListener("keydown", e => { if (e.key === "Enter") enviarMsgCelular(); });
+const abrirTabCel = tab => {
+  "viewContacts,viewGame,viewPet".split(",").forEach(v => document.getElementById(v).classList.add("hidden"));
+  "tabContacts,tabGame,tabPet".split(",").forEach(t => document.getElementById(t).classList.remove("active"));
+  if (tab === "chat") { document.getElementById("viewContacts").classList.remove("hidden"); document.getElementById("tabContacts").classList.add("active"); }
+  else if (tab === "game") { document.getElementById("viewGame").classList.remove("hidden"); document.getElementById("tabGame").classList.add("active"); }
+  else { document.getElementById("viewPet").classList.remove("hidden"); document.getElementById("tabPet").classList.add("active"); }
+};
+document.getElementById("tabContacts").onclick = () => abrirTabCel("chat");
+document.getElementById("tabGame").onclick = () => abrirTabCel("game");
+document.getElementById("tabPet").onclick = () => abrirTabCel("pet");
+document.getElementById("btnPhone").onclick = () => phoneModal.classList.toggle("hidden");
+document.getElementById("btnClosePhone").onclick = () => phoneModal.classList.add("hidden");
+document.querySelectorAll("#viewPet button").forEach(b => {
+  b.onclick = () => {
+    state.petTipo = Number(b.dataset.pet);
+    state.petX = state.px - 24; state.petY = state.py + 4;
+    state.ipetX = state.ix - 24; state.ipetY = state.iy + 4;
+    guardarProgreso();
+    avisar(state.petTipo ? "🐾 ¡Tu nueva mascota ya te sigue!" : "🐾 Mascota guardada");
+    phoneModal.classList.add("hidden");
+  };
+});
+let miniActivo = false, miniPts = 0, miniCestaX = 95, miniMoneda = { x: 110, y: 0, vy: 2.2 };
+document.getElementById("btnStartMini").onclick = () => { miniActivo = true; miniPts = 0; miniScoreEl.textContent = "0"; miniMoneda = { x: 20 + Math.random() * 170, y: 0, vy: 2.3 }; };
+phoneCanvas.addEventListener("mousemove", e => { const r = phoneCanvas.getBoundingClientRect(); miniCestaX = Math.max(5, Math.min(175, (e.clientX - r.left) * (220 / r.width) - 20)); });
+phoneCanvas.addEventListener("touchmove", e => { e.preventDefault(); const r = phoneCanvas.getBoundingClientRect(); miniCestaX = Math.max(5, Math.min(175, (e.touches[0].clientX - r.left) * (220 / r.width) - 20)); }, { passive: false });
 const fuentes = Array.of({ x: 1320, y: 610, r: 34 }, { x: 1020, y: 1260, r: 28 });
 const arboles = Array.of({ x: 1140, y: 530, c: true }, { x: 1500, y: 530, c: true }, { x: 800, y: 560, c: false }, { x: 1880, y: 560, c: false }, { x: 760, y: 1230, c: true }, { x: 1880, y: 1230, c: true }, { x: 1150, y: 1220, c: true }, { x: 1490, y: 1220, c: true });
 const bancas = Array.of({ x: 1220, y: 565 }, { x: 1420, y: 565 }, { x: 1220, y: 660 }, { x: 1420, y: 660 });
@@ -115,8 +192,15 @@ const comerAlgo = () => {
   state.comiendoT = 55; state.msgT = 120; state.dinero += 10; nota(659.25, 0.2); guardarProgreso();
 };
 window.addEventListener("keydown", e => {
-  if (enMenu || document.activeElement === chatInput || document.activeElement === startName) {
+  if (enMenu || document.activeElement === chatInput || document.activeElement === startName || document.activeElement === phoneInput) {
     if (e.key === "Enter" && document.activeElement === chatInput) enviarChat();
+    return;
+  }
+  if (e.key === "m" || e.key === "M") { e.preventDefault(); phoneModal.classList.toggle("hidden"); return; }
+  if (!phoneModal.classList.contains("hidden")) {
+    if (e.key === "Escape") phoneModal.classList.add("hidden");
+    if (e.key === "ArrowLeft") miniCestaX = Math.max(5, miniCestaX - 18);
+    if (e.key === "ArrowRight") miniCestaX = Math.min(175, miniCestaX + 18);
     return;
   }
   if (e.key === "Enter") { e.preventDefault(); if (state.cd === 0) { comerAlgo(); state.cd = 20; } return; }
@@ -131,13 +215,7 @@ const enviarChat = () => {
     if (state.interior && !state.interior.esCasa) {
       const loc = state.interior;
       loc.msgJefe = "💭 Pensando...";
-      const jefeObj = {
-        nom: loc.jefe,
-        iq: loc.iqJefe || 110,
-        personalidad: `Encargado amable de ${loc.tit} en NPC Town`,
-        bando: `Equipo ${loc.tit}`,
-        opinion: `En ${loc.tit} tenemos lo mejor del pueblo`
-      };
+      const jefeObj = { nom: loc.jefe, iq: loc.iqJefe || 110, personalidad: `Encargado amable de ${loc.tit} en NPC Town`, bando: `Equipo ${loc.tit}`, opinion: `En ${loc.tit} tenemos lo mejor del pueblo` };
       preguntarIANPC(jefeObj, txt).then(resp => {
         loc.msgJefe = resp;
         if (!loc.pago) { loc.pago = true; state.dinero += 50; guardarProgreso(); avisar(`💰 +$50 por charlar con ${loc.jefe}`); }
@@ -178,7 +256,7 @@ const enviarChat = () => {
 };
 document.getElementById("btnSend").onclick = enviarChat;
 document.getElementById("btnAvatar").onclick = () => { state.editor = !state.editor; state.modoTienda = false; state.modoConstruir = false; };
-document.getElementById("btnHouse").onclick = () => { state.interior = casaJugadorEdif; state.ix = 384; state.iy = 320; state.editor = false; state.modoTienda = false; avisar("🏠 Pulsa [B] para decorar o [V] para cambiar estilo"); };
+document.getElementById("btnHouse").onclick = () => { state.interior = casaJugadorEdif; state.ix = 384; state.iy = 320; state.ipetX = 360; state.ipetY = 325; state.editor = false; state.modoTienda = false; avisar("🏠 Pulsa [B] para decorar o [V] para cambiar estilo"); };
 document.getElementById("btnBuild").onclick = () => { if (state.interior?.tiendaMuebles) { state.modoTienda = !state.modoTienda; state.selIdx = 0; } else if (state.interior?.esCasa) { state.modoConstruir = !state.modoConstruir; state.selIdx = 0; } else avisar("ℹ️ Entra a IKEA/LEGO Store o a Mi Casa [H]"); };
 document.getElementById("btnDoor").onclick = () => { Reflect.set(keys, "r", true); setTimeout(() => Reflect.set(keys, "r", false), 120); };
 document.querySelectorAll(".tbtn").forEach(btn => {
@@ -207,8 +285,27 @@ function comprarMueble(idx) {
   if (item && state.dinero >= item.precio) { state.dinero -= item.precio; state.inventario.push(item.id); nota(783.99, 0.25); guardarProgreso(); avisar(`🛍️ ¡Compraste ${item.nom}! Ve a Mi Casa [H] y pulsa [B]`); }
   else if (item) avisar(`💸 Te faltan $${item.precio - state.dinero}`);
 }
+function actualizarMinijuegoCelular() {
+  if (phoneModal.classList.contains("hidden")) return;
+  phCtx.fillStyle = "#0f172a"; phCtx.fillRect(0, 0, 220, 210);
+  if (!miniActivo) {
+    phCtx.fillStyle = "#38bdf8"; phCtx.font = "bold 12px monospace"; phCtx.fillText("ATRAPA MONEDAS", 54, 95);
+    phCtx.fillStyle = "#94a3b8"; phCtx.font = "10px monospace"; phCtx.fillText("Pulsa 'Jugar' y mueve la cesta", 24, 118);
+    return;
+  }
+  miniMoneda.y += miniMoneda.vy;
+  if (miniMoneda.y > 180 && miniMoneda.x > miniCestaX - 6 && miniMoneda.x < miniCestaX + 46) {
+    miniPts++; miniScoreEl.textContent = String(miniPts); state.dinero += 5; guardarProgreso(); nota(880, 0.12);
+    miniMoneda = { x: 18 + Math.random() * 180, y: 0, vy: Math.min(4.8, 2.3 + miniPts * 0.12) };
+  } else if (miniMoneda.y > 210) {
+    miniActivo = false; avisar(`🎮 Juego terminado: +$${miniPts * 5} ganados`);
+  }
+  phCtx.fillStyle = "#facc15"; phCtx.beginPath(); phCtx.arc(miniMoneda.x, miniMoneda.y, 7, 0, Math.PI * 2); phCtx.fill();
+  phCtx.fillStyle = "#f97316"; phCtx.fillRect(miniCestaX, 186, 40, 12);
+}
 function loop() {
   state.t += 0.05;
+  actualizarMinijuegoCelular();
   if (net && Math.round(state.t * 20) % 4 === 0) net.postMessage({ id: myId, srv: srvActual, enMenu, nom: myName, x: state.px, y: state.py, z: state.pz, dir: state.dir, walk: state.walk, av: state.av, pose: state.pose, cara: state.cara, item: state.item, msg: state.msgT > 0 ? state.msg : "" });
   if (enMenu) {
     pctx.clearRect(0, 0, 120, 110);
@@ -221,7 +318,7 @@ function loop() {
   if (state.cd > 0) state.cd--; if (state.msgT > 0) state.msgT--; if (state.notiT > 0) state.notiT--;
   if (state.comiendoT > 0) { state.comiendoT--; if (state.comiendoT === 0) state.item = 0; }
   if ((getK("p") || getK("P")) && state.cd === 0) { state.editor = !state.editor; state.modoTienda = false; state.modoConstruir = false; state.cd = 14; }
-  if ((getK("h") || getK("H")) && state.cd === 0) { state.interior = casaJugadorEdif; state.ix = 384; state.iy = 320; state.editor = false; state.modoTienda = false; state.cd = 16; avisar("🏠 Pulsa [B] para decorar o [V] para estilo"); }
+  if ((getK("h") || getK("H")) && state.cd === 0) { state.interior = casaJugadorEdif; state.ix = 384; state.iy = 320; state.ipetX = 360; state.ipetY = 325; state.editor = false; state.modoTienda = false; state.cd = 16; avisar("🏠 Pulsa [B] para decorar o [V] para estilo"); }
   const puertaCerca = edif.find(e => Math.hypot(state.px - e.x, state.py - (e.y + 12)) < 42);
   if ((getK("b") || getK("B")) && state.cd === 0 && !state.editor) {
     if (state.interior?.tiendaMuebles) { state.modoTienda = !state.modoTienda; state.selIdx = 0; state.cd = 14; }
@@ -247,11 +344,11 @@ function loop() {
     }
     const doorK = getK("r") || getK("R");
     if (!state.interior && puertaCerca && (doorK || arr) && state.cd === 0) {
-      state.interior = puertaCerca; state.ix = 384; state.iy = 330; state.pose = 0; state.cd = 18;
+      state.interior = puertaCerca; state.ix = 384; state.iy = 330; state.ipetX = 360; state.ipetY = 335; state.pose = 0; state.cd = 18;
       if (puertaCerca.tiendaMuebles) avisar("🛍️ Pulsa [B] para abrir el Catálogo de Muebles");
       if (puertaCerca.esCasa) avisar("🏠 Pulsa [B] para decorar tu Casa");
     } else if (state.interior && ((Math.hypot(state.ix - 384, state.iy - 355) < 38 && abj && state.cd === 0) || (doorK && state.cd === 0))) {
-      state.px = state.interior.x; state.py = state.interior.y + 22; state.interior = null; state.modoTienda = false; state.modoConstruir = false; state.cd = 18;
+      state.px = state.interior.x; state.py = state.interior.y + 22; state.petX = state.px - 22; state.petY = state.py + 4; state.interior = null; state.modoTienda = false; state.modoConstruir = false; state.cd = 18;
     }
   } else {
     const campos = "piel,peloEst,peloCol,ojos,ropa,pant,acc".split(","), listas = Array.of(pal.piel, pal.peloEst, pal.peloCol, pal.ojos, pal.ropa, pal.pant, pal.acc);
@@ -269,19 +366,14 @@ function loop() {
       if (n.yendoACasa && !n.enCasa) {
         const tx = casaPropia.x, ty = casaPropia.y + 18;
         const dx = tx - n.x, dy = ty - n.y, dist = Math.hypot(dx, dy);
-        if (dist > 10) {
-          n.x += (dx / dist) * 1.4; n.y += (dy / dist) * 1.4; n.dir = dx >= 0 ? 1 : -1;
-        } else {
-          n.enCasa = true; n.yendoACasa = false; n.cicloCasa = 0; casaPropia.jx = 384; casaPropia.jy = 330;
-        }
+        if (dist > 10) { n.x += (dx / dist) * 1.4; n.y += (dy / dist) * 1.4; n.dir = dx >= 0 ? 1 : -1; }
+        else { n.enCasa = true; n.yendoACasa = false; n.cicloCasa = 0; casaPropia.jx = 384; casaPropia.jy = 330; }
       } else if (n.enCasa && n.cicloCasa > 750) {
         if (state.interior?.id === casaPropia.id) {
           const dx = 384 - casaPropia.jx, dy = 345 - casaPropia.jy, d = Math.hypot(dx, dy);
           if (d > 8) { casaPropia.jx += (dx / d) * 1.3; casaPropia.jy += (dy / d) * 1.3; }
           else { n.enCasa = false; n.cicloCasa = 0; n.x = casaPropia.x; n.y = casaPropia.y + 22; n.chat = "¡Salí a dar un paseo! ☀️"; n.chatT = 140; }
-        } else {
-          n.enCasa = false; n.cicloCasa = 0; n.x = casaPropia.x; n.y = casaPropia.y + 22;
-        }
+        } else { n.enCasa = false; n.cicloCasa = 0; n.x = casaPropia.x; n.y = casaPropia.y + 22; }
       }
     }
   });
@@ -297,6 +389,8 @@ function loop() {
       if (getK(" ") && state.pz === 0) state.vz = 5.4;
       if (state.pz > 0 || state.vz > 0) { state.pz += state.vz; state.vz -= 0.38; if (state.pz <= 0) { state.pz = 0; state.vz = 0; } }
     }
+    const pdx = (state.ix - state.dir * 22) - state.ipetX, pdy = (state.iy + 4) - state.ipetY, pdist = Math.hypot(pdx, pdy);
+    if (pdist > 6) { state.ipetX += (pdx / pdist) * 2.2; state.ipetY += (pdy / pdist) * 2.2; state.petDir = pdx >= 0 ? 1 : -1; state.petWalk += 0.25; }
     ctx.fillStyle = "#1c1917"; ctx.fillRect(0, 0, W, H);
     if (loc.esCasa) {
       const tema = temasCasa.at(state.temaIdx);
@@ -308,6 +402,7 @@ function loop() {
       ctx.fillStyle = "#dc2626"; ctx.fillRect(350, 342, 68, 30); ctx.fillStyle = "#fef08a"; ctx.font = "bold 9px monospace"; ctx.fillText("SALIDA ↓", 360, 360);
       state.mueblesCasa.filter(m => m.id === "alfombra").forEach(m => drawMuebleCasa(ctx, m));
       state.mueblesCasa.filter(m => m.id !== "alfombra").forEach(m => drawMuebleCasa(ctx, m));
+      drawMascota(ctx, state.petTipo, Math.round(state.ipetX), Math.round(state.ipetY), state.petDir, state.petWalk);
       drawHumano64(ctx, Math.round(state.ix), Math.round(state.iy - state.pz), Math.round(state.iy), state.pz, state.dir, state.walk, state.av, myName, state.msgT > 0 ? state.msg : "", state.pose, state.cara, state.item, false, 1, state.comiendoT > 0);
       if (state.modoConstruir) {
         ctx.fillStyle = "rgba(15, 23, 42, 0.92)"; ctx.fillRect(140, 12, 488, 52); ctx.strokeStyle = "#38bdf8"; ctx.strokeRect(140, 12, 488, 52);
@@ -328,9 +423,8 @@ function loop() {
       const jy = esCasaVecino ? (loc.jy || 240) : 210;
       const jdir = esCasaVecino ? (loc.jdir || 1) : 1;
       const jwalk = esCasaVecino ? state.t * 4 : 0;
-      if (!esCasaVecino || !dueno || dueno.enCasa) {
-        drawHumano64(ctx, jx, jy, jy, 0, jdir, jwalk, avJefe, loc.jefe, loc.msgJefe, 0, 1, 0, true, 1, false);
-      }
+      if (!esCasaVecino || !dueno || dueno.enCasa) drawHumano64(ctx, jx, jy, jy, 0, jdir, jwalk, avJefe, loc.jefe, loc.msgJefe, 0, 1, 0, true, 1, false);
+      drawMascota(ctx, state.petTipo, Math.round(state.ipetX), Math.round(state.ipetY), state.petDir, state.petWalk);
       drawHumano64(ctx, Math.round(state.ix), Math.round(state.iy - state.pz), Math.round(state.iy), state.pz, state.dir, state.walk, state.av, myName, state.msgT > 0 ? state.msg : "", state.pose, state.cara, state.item, false, 1, state.comiendoT > 0);
       if (loc.tiendaMuebles && state.modoTienda) {
         ctx.fillStyle = "rgba(15, 23, 42, 0.95)"; ctx.fillRect(155, 68, 458, 296); ctx.strokeStyle = "#facc15"; ctx.strokeRect(155, 68, 458, 296);
@@ -348,6 +442,10 @@ function loop() {
     if (my && !bloq(state.px, state.py + my)) state.py += my;
     if (getK(" ") && state.pz === 0) { state.vz = 5.5; state.pose = 0; }
     if (state.pz > 0 || state.vz > 0) { state.pz += state.vz; state.vz -= 0.38; if (state.pz <= 0) { state.pz = 0; state.vz = 0; } }
+
+    const pdx = (state.px - state.dir * 24) - state.petX, pdy = (state.py + 4) - state.petY, pdist = Math.hypot(pdx, pdy);
+    if (pdist > 8) { state.petX += (pdx / pdist) * 2.4; state.petY += (pdy / pdist) * 2.4; state.petDir = pdx >= 0 ? 1 : -1; state.petWalk += 0.25; }
+
     const ahora = Date.now(); remotos.forEach((v, id) => { if (ahora - v.ts > 4000) remotos.delete(id); });
     const realesOnline = 1 + remotos.size, npcsActivos = npcs.slice(0, Math.max(0, 11 - realesOnline)).filter(n => !n.enCasa);
     netBadge.textContent = realesOnline === 1 ? `Srv #${srvActual} · 1 Jugador (${npcsActivos.length} NPCs)` : `Srv #${srvActual} · ${realesOnline} Jugadores`;
@@ -374,6 +472,7 @@ function loop() {
     gatos.forEach(g => { if (Math.abs(g.x - state.px) <= 480 && Math.abs(g.y - state.py) <= 320) ent.push({ y: g.y, fn: () => drawDecoracionMundo(ctx, "gato", Math.round(g.x - cx), Math.round(g.y - cy), g.dir) }); });
     npcsActivos.forEach(n => { if (Math.abs(n.x - state.px) <= 560 && Math.abs(n.y - state.py) <= 420) ent.push({ y: n.y, fn: () => drawHumano64(ctx, Math.round(n.x - cx), Math.round(n.y - cy), Math.round(n.y - cy), 0, n.dir, state.t * 4, n.av, n.nom, n.chatT > 0 ? n.chat : "", n.pose, n.cara, n.item, true, 1, false) }); });
     remotos.forEach(r => ent.push({ y: r.y, fn: () => drawHumano64(ctx, Math.round(r.x - cx), Math.round(r.y - cy - r.z), Math.round(r.y - cy), r.z, r.dir, r.walk, r.av || state.av, r.nom, r.msg, r.pose || 0, r.cara || 0, r.item || 0, false, 1, false) }));
+    if (state.petTipo) ent.push({ y: state.petY, fn: () => drawMascota(ctx, state.petTipo, Math.round(state.petX - cx), Math.round(state.petY - cy), state.petDir, state.petWalk) });
     ent.push({ y: state.py, fn: () => drawHumano64(ctx, Math.round(state.px - cx), Math.round(state.py - cy - state.pz), Math.round(state.py - cy), state.pz, state.dir, state.walk, state.av, myName, state.msgT > 0 ? state.msg : "", state.pose, state.cara, state.item, false, 1, state.comiendoT > 0) });
     ent.sort((a, b) => a.y - b.y).forEach(o => o.fn());
     if (puertaCerca) { ctx.fillStyle = "rgba(28, 25, 23, 0.92)"; ctx.fillRect(214, 14, 340, 24); ctx.strokeStyle = "#facc15"; ctx.strokeRect(214, 14, 340, 24); ctx.fillStyle = "#fef08a"; ctx.font = "bold 11px monospace"; ctx.fillText(`🚪 Pulsa [R] o [↑] para entrar a ${puertaCerca.tit}`, 226, 30); }

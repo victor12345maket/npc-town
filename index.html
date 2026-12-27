@@ -6,7 +6,7 @@
   <title>NPC Town — Pixel Art 64x64 Social MMORPG</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#92400e" />
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=10" />
 </head>
 <body>
   <div class="app">
@@ -26,20 +26,6 @@
     </header>
     <main class="stage">
       <canvas id="gameCanvas" width="768" height="432"></canvas>
-         <main class="stage">
-      <canvas id="gameCanvas" width="768" height="432"></canvas>
-      <button id="btnNewsCorner" class="news-corner-btn hidden" title="Ver Novedades y Lore">📰 Lore</button>
-      <div id="newsModal" class="news-modal hidden">
-        <div class="news-card">
-          <button id="btnCloseNews" class="news-close">✖</button>
-          <h3>📰 Novedades & Lore de NPC Town</h3>
-          <div class="news-body">
-            <p><strong>🆕 Novedades:</strong> ¡Nuevas casas de Valeria, Luna y Mateo! Pulsa <b>[Enter]</b> para comer croissants, cafés y refrescos.</p>
-            <p><strong>⛲ Lore — El secreto de Valeria:</strong> Dicen los vecinos que Valeria (IQ 142) siempre se detiene en la esquina de la fuente sur porque el sonido del agua le ayuda a resolver raíces cuadradas y divisiones.</p>
-            <p><strong>🧠 Mentes de NPC Town:</strong> Mateo (IQ 165) y Valeria resuelven cualquier cálculo, mientras Leo (IQ 84) vive distraído mirando las nubes.</p>
-          </div>
-        </div>
-      </div>
       <div id="startOverlay" class="overlay">
         <div class="menu-box">
           <h2>🏮 Bienvenido a NPC Town</h2>
@@ -76,9 +62,9 @@
       <button id="btnSend" class="btn amber">Enviar 💬</button>
     </footer>
   </div>
-  <script src="data.js?v=6"></script>
-  <script src="render.js?v=6"></script>
-  <script src="game.js?v=6"></script>
+  <script src="data.js?v=10"></script>
+  <script src="render.js?v=10"></script>
+  <script src="game.js?v=10"></script>
   <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");</script>
 </body>
 </html>

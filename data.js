@@ -71,8 +71,8 @@ const edif = Array.of(
 );
 
 const npcs = Array.of(
-  { nom: "Mateo (Genio)", iq: 165, x: 1360, y: 980, vx: -0.35, dir: -1, pose: 0, cara: 1, item: 0, av: { piel: 0, peloCol: 6, peloEst: 3, ojos: 2, ropa: 4, pant: 1, acc: 2 }, personalidad: "El habitante más inteligente de NPC Town, genio matemático y científico", bando: "Mente Brillante del pueblo", opinion: "Con su IQ de 165 resuelve raíces cuadradas, potencias y cualquier cálculo al instante", pregunta: "¡Hola! Soy Mateo (IQ 165) 🧠 Pregúntame raíces, sumas o ciencia", chat: "", chatT: 0, pago: false },
-  { nom: "Valeria", iq: 142, x: 1050, y: 1250, vx: 0.35, dir: 1, pose: 0, cara: 1, item: 2, av: { piel: 2, peloCol: 2, peloEst: 3, ojos: 1, ropa: 4, pant: 1, acc: 2 }, personalidad: "Súper inteligente, genio de los números y la lectura", bando: "Estudiosa del parque", opinion: "Le encanta resolver raíces, multiplicaciones y acertijos al instante", pregunta: "¡Hola! Soy Valeria (IQ 142) 📚 Pregúntame cualquier cuenta o raíz", chat: "", chatT: 0, pago: false },
+  { nom: "Mateo (Genio)", iq: 165, x: 1360, y: 980, vx: -0.35, dir: -1, pose: 0, cara: 1, item: 0, av: { piel: 0, peloCol: 6, peloEst: 3, ojos: 2, ropa: 4, pant: 1, acc: 2 }, personalidad: "El habitante más inteligente de NPC Town, genio matemático y científico", bando: "Mente Brillante del pueblo", opinion: "Con su IQ de 165 resuelve divisiones, raíces cuadradas y cualquier cálculo al instante", pregunta: "¡Hola! Soy Mateo (IQ 165) 🧠 Pregúntame divisiones, raíces o ciencia", chat: "", chatT: 0, pago: false },
+  { nom: "Valeria", iq: 142, x: 1050, y: 1250, vx: 0.35, dir: 1, pose: 0, cara: 1, item: 2, av: { piel: 2, peloCol: 2, peloEst: 3, ojos: 1, ropa: 4, pant: 1, acc: 2 }, personalidad: "Súper inteligente, genio de los números y la lectura", bando: "Estudiosa del parque", opinion: "Le encanta resolver divisiones, raíces y acertijos al instante", pregunta: "¡Hola! Soy Valeria (IQ 142) 📚 Pregúntame cualquier cuenta o raíz", chat: "", chatT: 0, pago: false },
   { nom: "Luna (Vecina)", iq: 102, x: 1300, y: 650, vx: 0.4, dir: 1, pose: 0, cara: 1, item: 3, av: { piel: 0, peloCol: 4, peloEst: 1, ojos: 3, ropa: 7, pant: 3, acc: 4 }, personalidad: "Dulce y soñadora, pero se distrae con las nubes y falla cuentas difíciles", bando: "Vecina pacifista de la plaza", opinion: "Prefiere las flores a las matemáticas y a veces duda sumando", pregunta: "¡Hola! Qué lindo día junto a la fuente ✨ Escríbeme algo 💬", chat: "", chatT: 0, pago: false },
   { nom: "Leo (Vecino)", iq: 84, x: 1340, y: 1020, vx: -0.45, dir: -1, pose: 0, cara: 0, item: 0, av: { piel: 1, peloCol: 0, peloEst: 4, ojos: 2, ropa: 2, pant: 0, acc: 1 }, personalidad: "Aventurero y despistado, responde rápido sin pensar y se equivoca en cálculos", bando: "Explorador de NPC Town", opinion: "A veces dice que 2+2 da 5 por responder apurado", pregunta: "¡Ey vecino! Ya viste tu casa al sur? Pulsa [H] para entrar 🏠", chat: "", chatT: 0, pago: false },
   { nom: "Tomás", iq: 125, x: 1580, y: 1250, vx: -0.35, dir: -1, pose: 0, cara: 0, item: 1, av: { piel: 3, peloCol: 1, peloEst: 0, ojos: 5, ropa: 3, pant: 2, acc: 0 }, personalidad: "Comerciante astuto, muy bueno contando dinero y precios", bando: "Comerciante independiente", opinion: "Sabe calcular muy bien porque siempre cuenta monedas", pregunta: "Habla con los vecinos para ganar +$50 y comprar en IKEA 💰", chat: "", chatT: 0, pago: false },
@@ -84,7 +84,6 @@ const npcs = Array.of(
 );
 
 const frasesRespuesta = Array.of("¡Hola a todos en NPC Town! 👋", "¡Para mí gana Coca-Cola! 🥤", "¡Prefiero Pepsi sin duda! 💙", "¡Estoy decorando mi casa con muebles nuevos! 🏠", "¡Qué bonita está la plaza hoy! ✨");
-
 function elegirNumeroRango(texto) {
   const t = texto.toLowerCase();
   if (!t.includes("numero") && !t.includes("número") && !t.includes("elige") && !t.includes("dime")) return null;
@@ -96,12 +95,11 @@ function elegirNumeroRango(texto) {
 }
 
 function calcularMateTexto(texto) {
-  const t = texto.toLowerCase();
+  const t = texto.toLowerCase().replace(/,/g, ".");
   const raiz = t.match(/ra[ií]z(?:\s+cuadrada)?\s+(?:de\s+)?(\d+(?:\.\d+)?)/);
   if (raiz) {
     const n = Number(raiz[1]);
-    const res = Math.round(Math.sqrt(n) * 1000) / 1000;
-    return { expr: `√${n}`, res };
+    return { expr: `√${n}`, res: Math.round(Math.sqrt(n) * 1000) / 1000 };
   }
   const pot = t.match(/(\d+(?:\.\d+)?)\s*(?:\^|elevado\s+a|al\s+cuadrado|al\s+cubo)\s*(\d+)?/);
   if (pot) {
@@ -109,11 +107,25 @@ function calcularMateTexto(texto) {
     const exp = t.includes("cubo") ? 3 : (pot[2] ? Number(pot[2]) : 2);
     return { expr: `${a}^${exp}`, res: Math.pow(a, exp) };
   }
-  const limpio = t.replace(/más|mas/g, "+").replace(/menos/g, "-").replace(/por|x/g, "*").replace(/entre|dividido/g, "/");
+  const porc = t.match(/(\d+(?:\.\d+)?)\s*(?:%|por\s*ciento)\s*(?:de\s+)?(\d+(?:\.\d+)?)/);
+  if (porc) {
+    const p = Number(porc[1]), n = Number(porc[2]);
+    return { expr: `${p}% de ${n}`, res: Math.round(((p / 100) * n) * 100) / 100 };
+  }
+  const mitad = t.match(/(?:la\s+)?mitad\s+de\s+(\d+(?:\.\d+)?)/);
+  if (mitad) { const n = Number(mitad[1]); return { expr: `${n} / 2`, res: n / 2 }; }
+  const doble = t.match(/(?:el\s+)?doble\s+de\s+(\d+(?:\.\d+)?)/);
+  if (doble) { const n = Number(doble[1]); return { expr: `${n} * 2`, res: n * 2 }; }
+
+  const limpio = t
+    .replace(/dividido\s+(?:entre|por|para)|entre|dividido|sobre/g, "/")
+    .replace(/multiplicado\s+por|por|x/g, "*")
+    .replace(/más|mas/g, "+")
+    .replace(/menos/g, "-");
   const m = limpio.match(/(\d+(?:\.\d+)?)\s*([+\-*/])\s*(\d+(?:\.\d+)?)/);
   if (!m) return null;
   const a = Number(m[1]), op = m[2], b = Number(m[3]);
-  const res = op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : (b !== 0 ? Math.round((a / b) * 100) / 100 : "infinito");
+  const res = op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : (b !== 0 ? Math.round((a / b) * 1000) / 1000 : "indefinido");
   return { expr: `${a} ${op} ${b}`, res };
 }
 
@@ -128,28 +140,37 @@ function respuestaLocalNPC(npc, textoJugador) {
     return `¡Fácil! Da ${equivocado}... espera, ¿me equivoqué? 😅`;
   }
   const t = textoJugador.toLowerCase();
-  if (t.includes("hola") || t.includes("buenas") || t.includes("hey")) return `¡Hola ${myName}! ${npc.opinion.split(".")[0]} 😊`;
-  if (t.includes("pepsi") && t.includes("coca")) return npc.nom.includes("Pepsi") ? "¡Eso es! Pepsi manda al 100 % 💙🔥" : "¡Ni loco! Coca-Cola es la reina ❤️🥤";
-  if (t.includes("coca")) return npc.nom.includes("Pepsi") ? "¡Traición! 😭 Prueba una Pepsi 💙" : "¡Esooo! Coca-Cola manda 🥤✨";
-  if (t.includes("pepsi")) return npc.nom.includes("Coca-Cola") ? "¡Nooo! 😱 Coca-Cola es mejor ❤️" : "¡Team Pepsi al poder! 💙";
-  if (t.includes("play")) return npc.nom.includes("Xbox") ? "¡Xbox Game Pass le gana! 💚" : "¡Arriba PlayStation! 🎮💙";
-  if (t.includes("xbox")) return npc.nom.includes("PlayStation") ? "¡PlayStation tiene mejores juegos! 🎮" : "¡Aguante Xbox! 💚";
-  return `¡Qué buena charla, ${myName}! (${npc.bando}) ✨`;
+  if (t.includes("hola") || t.includes("buenas") || t.includes("hey")) return `¡Hola ${myName}! Pregúntame lo que quieras 😊`;
+  if (t.includes("divis") || t.includes("matem") || t.includes("sum") || t.includes("rest") || t.includes("multipl")) {
+    return npc.iq >= 130 ? "¡Dime los números exactos (ej: 144 entre 12) y lo resuelvo ya! 🧠" : "¡Uy! Para cuentas difíciles mejor pregúntale a Mateo (IQ 165) 😅";
+  }
+  if (t.includes("pepsi") && t.includes("coca")) return npc.nom.includes("Pepsi") ? "¡Pepsi le gana por goleada a Coca-Cola! 💙🔥" : "¡Jamás! Coca-Cola es mil veces mejor ❤️🥤";
+  if (t.includes("coca")) return npc.nom.includes("Pepsi") ? "¡Traición! 😭 Prueba una Pepsi helada 💙" : "¡Esooo! Nada supera una Coca-Cola 🥤✨";
+  if (t.includes("pepsi")) return npc.nom.includes("Coca-Cola") ? "¡Nooo! 😱 Coca-Cola es la reina ❤️" : "¡Team Pepsi al poder! 💙";
+  if (t.includes("play")) return npc.nom.includes("Xbox") ? "¡Xbox Game Pass tiene mejores juegos! 💚" : "¡Arriba PlayStation y sus exclusivas! 🎮💙";
+  if (t.includes("xbox")) return npc.nom.includes("PlayStation") ? "¡PlayStation manda en consolas! 🎮" : "¡Aguante Xbox! 💚";
+  if (npc.iq >= 140) return `¡Buena pregunta, ${myName}! Mi cerebro de IQ ${npc.iq} está listo para resolver lo que sea 🧠`;
+  if (npc.iq < 95) return `¡Jaja me agarraste distraído mirando las nubes, ${myName}! 😅`;
+  return `¡Qué buena charla en NPC Town, ${myName}! ${npc.opinion.split(".")[0]} ✨`;
 }
 
 async function preguntarIANPC(npc, textoJugador) {
   if (elegirNumeroRango(textoJugador) || calcularMateTexto(textoJugador)) return respuestaLocalNPC(npc, textoJugador);
-  const nivel = npc.iq >= 150 ? "Eres un genio absoluto (IQ " + npc.iq + "), siempre respondes con precisión."
+  const nivel = npc.iq >= 150 ? "Eres un genio absoluto (IQ " + npc.iq + "), respondes con sabiduría."
     : npc.iq >= 125 ? "Eres muy inteligente (IQ " + npc.iq + "), respondes con claridad."
-    : "Tienes un IQ de " + npc.iq + ", así que si te hacen una pregunta difícil te equivocas o dudas de forma graciosa.";
-  const prompt = `Eres ${npc.nom} en NPC Town. IQ: ${npc.iq}. ${nivel} Personalidad: ${npc.personalidad}. Bando: ${npc.bando}. Opinión: ${npc.opinion}. El jugador ${myName} dice: "${textoJugador}". Responde en español en primera persona, máximo 11 palabras y 1 emoji.`;
-  const apiIA = "https://pollinations.ai" + encodeURIComponent(prompt) + "?model=openai&seed=" + Math.floor(Math.random() * 9999);
+    : "Tienes IQ " + npc.iq + ", respondes divertido y relajado.";
+  const prompt = `Responde en español como ${npc.nom} (${npc.personalidad}). ${nivel} El usuario ${myName} te dice: "${textoJugador}". Contesta directamente a su pregunta o tema en máximo 12 palabras y 1 emoji.`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6500);
   try {
-    const res = await fetch(apiIA);
+    const res = await fetch("https://pollinations.ai" + encodeURIComponent(prompt) + "?model=openai&seed=" + Math.floor(Math.random() * 99999), { signal: ctrl.signal });
+    clearTimeout(timer);
     if (!res.ok) throw new Error("offline");
     const txt = (await res.text()).trim().replace(/^["']|["']$/g, "");
-    return txt.slice(0, 82) || respuestaLocalNPC(npc, textoJugador);
+    if (!txt || txt.toLowerCase().includes("error") || txt.toLowerCase().includes("<!doctype")) throw new Error("bad");
+    return txt.slice(0, 84);
   } catch (_) {
+    clearTimeout(timer);
     return respuestaLocalNPC(npc, textoJugador);
   }
 }

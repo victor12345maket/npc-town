@@ -529,7 +529,7 @@ function loop() {
       const jy = esCasaVecino ? (loc.jy || 240) : 210;
       const jdir = esCasaVecino ? (loc.jdir || 1) : 1;
       const jwalk = esCasaVecino ? state.t * 4 : 0;
-      if (!esCasaVecino || !dueno || (dueno.enCasa && !dueno.deliveryProd)) {
+  if (!esCasaVecino || !dueno || (dueno.enCasa && !dueno.deliveryProd && dueno.deliveryInsideId !== loc.id)) {
         drawHumano64(ctx, jx, jy, jy, 0, jdir, jwalk, avJefe, loc.jefe, loc.msgJefe, 0, 1, 0, true, 1, false);
       }
       npcs.filter(n => n.deliveryInsideId === loc.id).forEach(rep => {

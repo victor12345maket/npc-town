@@ -22,11 +22,38 @@
         <button id="btnHouse" class="btn green">🏠 Mi Casa [H]</button>
         <button id="btnBuild" class="btn blue">🪑 Muebles/Tienda [B]</button>
         <button id="btnDoor" class="btn amber">🚪 Puerta [R]</button>
+        <button id="btnPhone" class="btn purple">📱 Celular [M]</button>
       </div>
     </header>
     <main class="stage">
       <canvas id="gameCanvas" width="768" height="432"></canvas>
-      <div id="startOverlay" class="overlay">
+      <div id="phoneModal" class="phone-modal hidden">
+  <div class="phone-frame">
+    <div class="phone-top"><span>📶 NexoTel 5G</span><button id="btnClosePhone" class="phone-x">✖</button></div>
+    <div class="phone-tabs">
+      <button id="tabContacts" class="ptab active">💬 Chat</button>
+      <button id="tabGame" class="ptab">🎮 Juego</button>
+      <button id="tabPet" class="ptab">🐾 Mascota</button>
+    </div>
+    <div id="viewContacts" class="pview">
+      <select id="phoneContactSel"></select>
+      <div id="phoneMsgs" class="pmsgs"></div>
+      <div class="pinput-row"><input id="phoneInput" maxlength="60" placeholder="Mensaje directo..." /><button id="phoneSend" class="btn green">➤</button></div>
+    </div>
+    <div id="viewGame" class="pview hidden">
+      <div class="pgame-hud"><span>Puntos: <b id="miniScore">0</b></span><button id="btnStartMini" class="btn amber">▶ Jugar</button></div>
+      <canvas id="phoneCanvas" width="220" height="210"></canvas>
+    </div>
+    <div id="viewPet" class="pview hidden">
+      <p style="font-size:11px;color:#fde68a;text-align:center;">Elige tu compañero fiel:</p>
+      <button class="btn amber" data-pet="1">🐶 Perrito Toby</button>
+      <button class="btn blue" data-pet="2">🐱 Gatito Michi</button>
+      <button class="btn green" data-pet="3">🐉 Dragón Bebé</button>
+      <button class="btn purple" data-pet="0">❌ Guardar Mascota</button>
+    </div>
+  </div>
+</div>
+<div id="startOverlay" class="overlay">
         <div class="menu-box">
           <h2>🏮 Bienvenido a NPC Town</h2>
           <div class="menu-grid">

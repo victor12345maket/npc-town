@@ -138,16 +138,25 @@ const enviarMsgCelular = () => {
   phoneInput.value = "";
   const low = txt.toLowerCase();
   const esPedido = /delivery|traeme|tráeme|manda|envia|envía|quiero|pido|pan|croissant|cafe|café|pepsi|coca|helado/.test(low);
-   if (esPedido) {
+  if (esPedido) {
     const prod = low.includes("pepsi") ? 6 : low.includes("coca") ? 5 : (low.includes("cafe") || low.includes("café")) ? 1 : low.includes("helado") ? 2 : 4;
     const tiendaId = prod === 6 ? "pepsi" : prod === 5 ? "cocacola" : prod === 1 ? "starbucks" : "panaderia";
     const trabaja = /pepsi|coca|sofía|sofia|tomás|tomas/.test(npc.nom.toLowerCase());
-    npc.enCasa = false;
+    const casaPropia = edif.find(e => e.id.startsWith("casa") && e.jefe.toLowerCase().startsWith(npc.nom.split("(")[0].trim().toLowerCase()));
     npc.deliveryProd = prod;
-    npc.deliveryFase = "tienda";
     npc.deliveryTienda = edif.find(e => e.id === tiendaId) || edif.at(4);
     npc.deliveryDest = null;
-    npc.reunirT = 1800;
+    npc.deliveryInsideId = null;
+    if (casaPropia && (npc.enCasa || state.interior?.id === casaPropia.id)) {
+      npc.enCasa = true;
+      npc.deliveryFase = "saliendoPropia";
+      npc.inX = casaPropia.jx || 384;
+      npc.inY = casaPropia.jy || 240;
+      npc.deliveryInsideId = casaPropia.id;
+    } else {
+      npc.enCasa = false;
+      npc.deliveryFase = "tienda";
+    }
     npc.chat = trabaja ? "🛵 ¡Voy a la tienda por tu pedido!" : "😒 Gastando $3 por tu culpa...";
     npc.chatT = 220;
     const msgResp = trabaja
@@ -158,7 +167,6 @@ const enviarMsgCelular = () => {
     avisar(`🛵 ${npc.nom} va corriendo a ${npc.deliveryTienda.tit}...`);
     return;
   }
-
   lista.push({ de: "npc", txt: "💭 Escribiendo..." });
   renderPhoneChat();
   preguntarIANPC(npc, txt).then(resp => {
@@ -379,9 +387,9 @@ function loop() {
     const delta = edDelta || (izq ? -1 : (der ? 1 : 0));
     if (delta !== 0 && state.cd === 0) { const k = campos.at(state.edRow), l = listas.at(state.edRow).length; Reflect.set(state.av, k, (Reflect.get(state.av, k) + delta + l) % l); guardarProgreso(); state.cd = 10; edDelta = 0; }
   }
+
   npcs.forEach(n => {
     if (n.chatT > 0) n.chatT--;
-    // 1. Ciclo natural de entrar/salir de casa propia
     const casaPropia = edif.find(e => e.id.startsWith("casa") && e.jefe.toLowerCase().startsWith(n.nom.split("(")[0].trim().toLowerCase()));
     if (casaPropia && !n.deliveryProd) {
       if (n.cicloCasa === undefined) { n.cicloCasa = 0; n.enCasa = false; n.yendoACasa = false; }
@@ -400,9 +408,15 @@ function loop() {
         } else { n.enCasa = false; n.cicloCasa = 0; n.x = casaPropia.x; n.y = casaPropia.y + 22; }
       }
     }
-    // 2. Delivery realista (va a tienda -> desaparece dentro -> sale con producto -> entrega afuera o dentro de tu casa)
     if (n.deliveryProd) {
-      if (n.deliveryFase === "tienda") {
+      if (n.deliveryFase === "saliendoPropia") {
+        const dx = 384 - n.inX, dy = 352 - n.inY, d = Math.hypot(dx, dy);
+        if (state.interior?.id === n.deliveryInsideId && d > 8) {
+          n.inX += (dx / d) * 2.4; n.inY += (dy / d) * 2.4;
+        } else {
+          n.enCasa = false; n.deliveryInsideId = null; n.x = casaPropia.x; n.y = casaPropia.y + 22; n.deliveryFase = "tienda";
+        }
+      } else if (n.deliveryFase === "tienda") {
         const t = n.deliveryTienda;
         const dx = t.x - n.x, dy = (t.y + 16) - n.y, d = Math.hypot(dx, dy);
         if (d > 10) { n.x += (dx / d) * 3.1; n.y += (dy / d) * 3.1; n.dir = dx >= 0 ? 1 : -1; }
@@ -415,13 +429,14 @@ function loop() {
         }
       } else if (n.deliveryFase === "entregar") {
         const dest = n.deliveryDest;
-        const tx = dest ? dest.x : (state.interior?.esCasa ? casaJugadorEdif.x : state.px + 22);
-        const ty = dest ? dest.y : (state.interior?.esCasa ? casaJugadorEdif.y + 16 : state.py);
+        const edifJugador = !dest ? state.interior : null;
+        const tx = dest ? dest.x : (edifJugador ? edifJugador.x : state.px + 22);
+        const ty = dest ? dest.y : (edifJugador ? edifJugador.y + 16 : state.py);
         const dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy);
         if (d > 10) { n.x += (dx / d) * 3.2; n.y += (dy / d) * 3.2; n.dir = dx >= 0 ? 1 : -1; }
-        else if (!dest && state.interior?.esCasa) {
-          n.enCasa = true; n.deliveryFase = "enCasaJugador"; n.inX = 384; n.inY = 345;
-          n.chat = "🚪 ¡Permiso, traje tu delivery!"; n.chatT = 180;
+        else if (edifJugador) {
+          n.enCasa = true; n.deliveryFase = "enInteriorJugador"; n.deliveryInsideId = edifJugador.id; n.inX = 384; n.inY = 345;
+          n.chat = "🚪 ¡Aquí traigo tu pedido!"; n.chatT = 180;
         } else {
           if (!dest) {
             state.item = n.deliveryProd; state.comiendoT = 65; state.dinero = Math.max(0, state.dinero - 15); guardarProgreso();
@@ -429,28 +444,31 @@ function loop() {
           } else {
             dest.item = n.deliveryProd; dest.chat = "😋 ¡Gracias por el delivery!"; dest.chatT = 160;
           }
-          n.chat = "📦 ¡Entregado! Buen provecho 😋"; n.chatT = 170; n.item = 0; n.deliveryProd = 0; n.reunirT = 0;
+          n.chat = "📦 ¡Entregado! Buen provecho 😋"; n.chatT = 170; n.item = 0; n.deliveryProd = 0; n.deliveryFase = null;
         }
-      } else if (n.deliveryFase === "enCasaJugador") {
-        if (!state.interior?.esCasa) {
-          n.enCasa = false; n.x = casaJugadorEdif.x; n.y = casaJugadorEdif.y + 22; n.deliveryFase = "entregar";
+      } else if (n.deliveryFase === "enInteriorJugador") {
+        if (!state.interior || state.interior.id !== n.deliveryInsideId) {
+          const edOrigen = edif.find(e => e.id === n.deliveryInsideId) || casaJugadorEdif;
+          n.enCasa = false; n.deliveryInsideId = null; n.x = edOrigen.x; n.y = edOrigen.y + 22; n.deliveryFase = "entregar";
         } else {
           const dx = (state.ix + 24) - n.inX, dy = state.iy - n.inY, d = Math.hypot(dx, dy);
-          if (d > 8) { n.inX += (dx / d) * 2.4; n.inY += (dy / d) * 2.4; n.dir = dx >= 0 ? 1 : -1; }
+          if (d > 8) { n.inX += (dx / d) * 2.5; n.inY += (dy / d) * 2.5; n.dir = dx >= 0 ? 1 : -1; }
           else {
             state.item = n.deliveryProd; state.comiendoT = 65; state.dinero = Math.max(0, state.dinero - 15); guardarProgreso();
-            n.chat = "📦 ¡Aquí tienes hasta tu sala! 😋"; n.chatT = 160; n.item = 0; n.deliveryProd = 0; n.deliveryFase = "saliendoCasa";
-            nota(783.99, 0.25); avisar(`📦 ¡${n.nom} entró a tu casa a entregártelo!`);
+            n.chat = "📦 ¡Aquí tienes tu delivery! 😋"; n.chatT = 160; n.item = 0; n.deliveryProd = 0; n.deliveryFase = "saliendoInterior";
+            nota(783.99, 0.25); avisar(`📦 ¡${n.nom} entró a entregarte tu pedido!`);
           }
         }
-      } else if (n.deliveryFase === "saliendoCasa") {
+      } else if (n.deliveryFase === "saliendoInterior") {
         const dx = 384 - n.inX, dy = 352 - n.inY, d = Math.hypot(dx, dy);
-        if (state.interior?.esCasa && d > 8) { n.inX += (dx / d) * 2.2; n.inY += (dy / d) * 2.2; }
-        else { n.enCasa = false; n.deliveryFase = null; n.x = casaJugadorEdif.x; n.y = casaJugadorEdif.y + 22; }
+        if (state.interior?.id === n.deliveryInsideId && d > 8) { n.inX += (dx / d) * 2.3; n.inY += (dy / d) * 2.3; }
+        else {
+          const edOrigen = edif.find(e => e.id === n.deliveryInsideId) || casaJugadorEdif;
+          n.enCasa = false; n.deliveryInsideId = null; n.deliveryFase = null; n.x = edOrigen.x; n.y = edOrigen.y + 22;
+        }
       }
     }
   });
-  // Extra: cada ~18 segundos un vecino le pide delivery a otro por el pueblo
   if (Math.round(state.t * 20) % 1100 === 550) {
     const libres = npcs.filter(n => !n.enCasa && !n.deliveryProd && !n.yendoACasa);
     if (libres.length >= 2) {
@@ -487,10 +505,10 @@ function loop() {
       ctx.fillStyle = "#dc2626"; ctx.fillRect(350, 342, 68, 30); ctx.fillStyle = "#fef08a"; ctx.font = "bold 9px monospace"; ctx.fillText("SALIDA ↓", 360, 360);
       state.mueblesCasa.filter(m => m.id === "alfombra").forEach(m => drawMuebleCasa(ctx, m));
       state.mueblesCasa.filter(m => m.id !== "alfombra").forEach(m => drawMuebleCasa(ctx, m));
-      drawMascota(ctx, state.petTipo, Math.round(state.ipetX), Math.round(state.ipetY), state.petDir, state.petWalk);
-            npcs.filter(n => n.deliveryFase === "enCasaJugador" || n.deliveryFase === "saliendoCasa").forEach(rep => {
+      npcs.filter(n => n.deliveryInsideId === loc.id).forEach(rep => {
         drawHumano64(ctx, Math.round(rep.inX), Math.round(rep.inY), Math.round(rep.inY), 0, rep.dir, state.t * 4, rep.av, rep.nom, rep.chatT > 0 ? rep.chat : "", 0, 1, rep.item, true, 1, false);
       });
+      drawMascota(ctx, state.petTipo, Math.round(state.ipetX), Math.round(state.ipetY), state.petDir, state.petWalk);
       drawHumano64(ctx, Math.round(state.ix), Math.round(state.iy - state.pz), Math.round(state.iy), state.pz, state.dir, state.walk, state.av, myName, state.msgT > 0 ? state.msg : "", state.pose, state.cara, state.item, false, 1, state.comiendoT > 0);
       if (state.modoConstruir) {
         ctx.fillStyle = "rgba(15, 23, 42, 0.92)"; ctx.fillRect(140, 12, 488, 52); ctx.strokeStyle = "#38bdf8"; ctx.strokeRect(140, 12, 488, 52);
@@ -502,7 +520,7 @@ function loop() {
       const dueno = npcs.find(n => loc.jefe.toLowerCase().startsWith(n.nom.split("(")[0].trim().toLowerCase()));
       const avJefe = dueno ? dueno.av : { piel: 1, peloCol: 1, peloEst: 0, ojos: 1, ropa: loc.ropaJefe, pant: 1, acc: 2 };
       const esCasaVecino = loc.id.startsWith("casa");
-      if (esCasaVecino && dueno && dueno.enCasa && dueno.cicloCasa <= 750) {
+      if (esCasaVecino && dueno && dueno.enCasa && !dueno.deliveryProd && dueno.cicloCasa <= 750) {
         if (!loc.jx) { loc.jx = 384; loc.jy = 240; loc.jvx = 0.85; loc.jdir = 1; }
         loc.jx += loc.jvx;
         if (loc.jx < 250 || loc.jx > 465) { loc.jvx *= -1; loc.jdir = loc.jvx >= 0 ? 1 : -1; }
@@ -511,7 +529,12 @@ function loop() {
       const jy = esCasaVecino ? (loc.jy || 240) : 210;
       const jdir = esCasaVecino ? (loc.jdir || 1) : 1;
       const jwalk = esCasaVecino ? state.t * 4 : 0;
-      if (!esCasaVecino || !dueno || dueno.enCasa) drawHumano64(ctx, jx, jy, jy, 0, jdir, jwalk, avJefe, loc.jefe, loc.msgJefe, 0, 1, 0, true, 1, false);
+      if (!esCasaVecino || !dueno || (dueno.enCasa && !dueno.deliveryProd)) {
+        drawHumano64(ctx, jx, jy, jy, 0, jdir, jwalk, avJefe, loc.jefe, loc.msgJefe, 0, 1, 0, true, 1, false);
+      }
+      npcs.filter(n => n.deliveryInsideId === loc.id).forEach(rep => {
+        drawHumano64(ctx, Math.round(rep.inX), Math.round(rep.inY), Math.round(rep.inY), 0, rep.dir, state.t * 4, rep.av, rep.nom, rep.chatT > 0 ? rep.chat : "", 0, 1, rep.item, true, 1, false);
+      });
       drawMascota(ctx, state.petTipo, Math.round(state.ipetX), Math.round(state.ipetY), state.petDir, state.petWalk);
       drawHumano64(ctx, Math.round(state.ix), Math.round(state.iy - state.pz), Math.round(state.iy), state.pz, state.dir, state.walk, state.av, myName, state.msgT > 0 ? state.msg : "", state.pose, state.cara, state.item, false, 1, state.comiendoT > 0);
       if (loc.tiendaMuebles && state.modoTienda) {
@@ -538,24 +561,12 @@ function loop() {
     const realesOnline = 1 + remotos.size, npcsActivos = npcs.slice(0, Math.max(0, 11 - realesOnline)).filter(n => !n.enCasa);
     netBadge.textContent = realesOnline === 1 ? `Srv #${srvActual} · 1 Jugador (${npcsActivos.length} NPCs)` : `Srv #${srvActual} · ${realesOnline} Jugadores`;
     npcsActivos.forEach(n => {
-      if (n.chatT > 0) n.chatT--;
       if (n.reunirT > 0) {
         n.reunirT--;
-        const tx = n.deliveryProd ? state.px + 22 : n.metaX;
-        const ty = n.deliveryProd ? state.py : n.metaY;
-        const dx = tx - n.x, dy = ty - n.y, dist = Math.hypot(dx, dy);
-        if (dist > 10) {
-          const vel = n.deliveryProd ? 3.2 : 2.1;
-          n.x += (dx / dist) * vel; n.y += (dy / dist) * vel; n.dir = dx >= 0 ? 1 : -1;
-        } else {
-          n.dir = state.px >= n.x ? 1 : -1;
-          if (n.deliveryProd) {
-            state.item = n.deliveryProd; state.comiendoT = 65; state.dinero = Math.max(0, state.dinero - 15); guardarProgreso();
-            n.chat = "📦 ¡Aquí tienes tu delivery! 😋"; n.chatT = 180; n.deliveryProd = 0; n.reunirT = 0; nota(783.99, 0.25);
-            avisar(`📦 ¡${n.nom} te entregó tu pedido! (-$15)`);
-          }
-        }
-      } else if (!n.yendoACasa) {
+        const dx = n.metaX - n.x, dy = n.metaY - n.y, dist = Math.hypot(dx, dy);
+        if (dist > 6) { n.x += (dx / dist) * 2.1; n.y += (dy / dist) * 2.1; n.dir = dx >= 0 ? 1 : -1; }
+        else { n.dir = state.px >= n.x ? 1 : -1; }
+      } else if (!n.yendoACasa && !n.deliveryProd) {
         n.x += n.vx; if (n.x < 380 || n.x > 2300 || bloq(n.x, n.y)) n.vx *= -1; n.dir = n.vx >= 0 ? 1 : -1;
         if (Math.hypot(state.px - n.x, state.py - n.y) < 44 && n.chatT === 0) { n.chat = n.pregunta; n.chatT = 180; n.dir = state.px >= n.x ? 1 : -1; if (!n.pago) { n.pago = true; state.dinero += 50; guardarProgreso(); avisar(`💰 +$50 por hablar con ${n.nom}`); } }
       }

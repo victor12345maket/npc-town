@@ -55,21 +55,24 @@ const casaJugadorEdif = { id: "micasa", x: 1320, y: 1220, w: 176, h: 158, tit: "
 
 const edif = Array.of(
   casaJugadorEdif,
-  { id: "cocacola", x: 1120, y: 890, w: 176, h: 164, tit: "COCA-COLA", cartelBg: "#dc2626", cartelTxt: "#ffffff", paredIn: "#fee2e2", pisoIn: "#7f1d1d", jefe: "Rep. Coca-Cola", ropaJefe: 0, msgJefe: "¡Hola! ¿Cuál es mejor, Coca-Cola o Pepsi?" },
-  { id: "pepsi", x: 1520, y: 890, w: 176, h: 164, tit: "PEPSI", cartelBg: "#0284c7", cartelTxt: "#ffffff", paredIn: "#e0f2fe", pisoIn: "#0c4a6e", jefe: "Rep. Pepsi", ropaJefe: 1, msgJefe: "¡Ey! Dime la verdad: ¿Pepsi o Coca-Cola?" },
-  { id: "starbucks", x: 740, y: 890, w: 176, h: 164, tit: "STARBUCKS", cartelBg: "#065f46", cartelTxt: "#ffffff", paredIn: "#fef3c7", pisoIn: "#78350f", jefe: "Barista Sofía", ropaJefe: 2, msgJefe: "¡Bienvenido! ¿Te preparo un café caliente o frío? ☕" },
-  { id: "spotify", x: 1900, y: 890, w: 176, h: 164, tit: "SPOTIFY", cartelBg: "#15803d", cartelTxt: "#ffffff", paredIn: "#dcfce7", pisoIn: "#14532d", jefe: "DJ Mateo", ropaJefe: 2, msgJefe: "¡Qué ritmo! ¿Qué música escuchas hoy? 🎶" },
-  { id: "playstation", x: 960, y: 480, w: 168, h: 156, tit: "PLAYSTATION", cartelBg: "#1d4ed8", cartelTxt: "#ffffff", paredIn: "#dbeafe", pisoIn: "#1e3a8a", jefe: "Rep. PlayStation", ropaJefe: 6, msgJefe: "Sé sincero: ¿PlayStation o Xbox?" },
-  { id: "xbox", x: 1680, y: 480, w: 168, h: 156, tit: "XBOX", cartelBg: "#15803d", cartelTxt: "#ffffff", paredIn: "#dcfce7", pisoIn: "#14532d", jefe: "Rep. Xbox", ropaJefe: 2, msgJefe: "¡Hola gamer! ¿Xbox o PlayStation?" },
-  { id: "ikea", x: 960, y: 1480, w: 176, h: 156, tit: "IKEA MUEBLES", cartelBg: "#1d4ed8", cartelTxt: "#facc15", paredIn: "#eff6ff", pisoIn: "#1e3a8a", jefe: "Vendedor IKEA", ropaJefe: 6, tiendaMuebles: true, msgJefe: "¡Pulsa [B] para comprar muebles para tu Casa! 🛋️" },
-  { id: "lego", x: 1680, y: 1480, w: 176, h: 156, tit: "LEGO STORE", cartelBg: "#eab308", cartelTxt: "#0f172a", paredIn: "#fef9c3", pisoIn: "#a16207", jefe: "Constructor LEGO", ropaJefe: 3, tiendaMuebles: true, msgJefe: "¡Pulsa [B] para comprar muebles y decorar tu Casa! 🧱" },
-  { id: "panaderia", x: 680, y: 1220, w: 168, h: 154, tit: "PANADERÍA SOL", cartelBg: "#d97706", cartelTxt: "#fffbeb", paredIn: "#fef3c7", pisoIn: "#92400e", jefe: "Panadera Clara", ropaJefe: 3, msgJefe: "¡Hola vecino! Acaban de salir panecillos dulces 🥐" },
-  { id: "floreria", x: 1960, y: 1220, w: 168, h: 154, tit: "FLORERÍA LUNA", cartelBg: "#db2777", cartelTxt: "#fdf2f8", paredIn: "#fce7f3", pisoIn: "#831843", jefe: "Florista Luna", ropaJefe: 4, msgJefe: "¡Qué bonito día en NPC Town! ¿Te gustan las flores? 🌸" }
+  { id: "casaluna", x: 520, y: 620, w: 164, h: 150, tit: "CASA DE LUNA", cartelBg: "#db2777", cartelTxt: "#fff", paredIn: "#fce7f3", pisoIn: "#9d174d", jefe: "Luna (Anfitriona)", ropaJefe: 7, iqJefe: 102, msgJefe: "¡Bienvenido a mi casita rosa! 🌸✨" },
+  { id: "casamateo", x: 2120, y: 620, w: 164, h: 150, tit: "CASA DE MATEO", cartelBg: "#7e22ce", cartelTxt: "#fef08a", paredIn: "#f3e8ff", pisoIn: "#581c87", jefe: "Mateo (Estudio)", ropaJefe: 4, iqJefe: 165, msgJefe: "¡Hola! Aquí estudio matemáticas y música 🧠🎶" },
+  { id: "casavaleria", x: 1320, y: 1540, w: 164, h: 150, tit: "CASA DE VALERIA", cartelBg: "#0284c7", cartelTxt: "#fff", paredIn: "#e0f2fe", pisoIn: "#075985", jefe: "Valeria (Biblioteca)", ropaJefe: 4, iqJefe: 142, msgJefe: "¡Pasa! Tengo cientos de libros de ciencia 📚" },
+  { id: "cocacola", x: 1120, y: 890, w: 176, h: 164, tit: "COCA-COLA", cartelBg: "#dc2626", cartelTxt: "#ffffff", paredIn: "#fee2e2", pisoIn: "#7f1d1d", jefe: "Rep. Coca-Cola", ropaJefe: 0, iqJefe: 95, msgJefe: "¡Hola! Pulsa [Enter] o [C] para tomar Coca-Cola 🥤" },
+  { id: "pepsi", x: 1520, y: 890, w: 176, h: 164, tit: "PEPSI", cartelBg: "#0284c7", cartelTxt: "#ffffff", paredIn: "#e0f2fe", pisoIn: "#0c4a6e", jefe: "Rep. Pepsi", ropaJefe: 1, iqJefe: 92, msgJefe: "¡Ey! Pulsa [Enter] o [C] para tomar Pepsi 💙" },
+  { id: "starbucks", x: 740, y: 890, w: 176, h: 164, tit: "STARBUCKS", cartelBg: "#065f46", cartelTxt: "#ffffff", paredIn: "#fef3c7", pisoIn: "#78350f", jefe: "Barista Sofía", ropaJefe: 2, iqJefe: 115, msgJefe: "¡Bienvenido! Pulsa [Enter] o [C] para tu café ☕" },
+  { id: "spotify", x: 1900, y: 890, w: 176, h: 164, tit: "SPOTIFY", cartelBg: "#15803d", cartelTxt: "#ffffff", paredIn: "#dcfce7", pisoIn: "#14532d", jefe: "DJ Mateo", ropaJefe: 2, iqJefe: 165, msgJefe: "¡Qué ritmo! ¿Qué música escuchas hoy? 🎶" },
+  { id: "playstation", x: 960, y: 480, w: 168, h: 156, tit: "PLAYSTATION", cartelBg: "#1d4ed8", cartelTxt: "#ffffff", paredIn: "#dbeafe", pisoIn: "#1e3a8a", jefe: "Rep. PlayStation", ropaJefe: 6, iqJefe: 112, msgJefe: "Sé sincero: ¿PlayStation o Xbox? 🎮" },
+  { id: "xbox", x: 1680, y: 480, w: 168, h: 156, tit: "XBOX", cartelBg: "#15803d", cartelTxt: "#ffffff", paredIn: "#dcfce7", pisoIn: "#14532d", jefe: "Rep. Xbox", ropaJefe: 2, iqJefe: 110, msgJefe: "¡Hola gamer! ¿Xbox o PlayStation? 💚" },
+  { id: "ikea", x: 960, y: 1480, w: 176, h: 156, tit: "IKEA MUEBLES", cartelBg: "#1d4ed8", cartelTxt: "#facc15", paredIn: "#eff6ff", pisoIn: "#1e3a8a", jefe: "Vendedor IKEA", ropaJefe: 6, iqJefe: 120, tiendaMuebles: true, msgJefe: "¡Pulsa [B] para comprar muebles para tu Casa! 🛋️" },
+  { id: "lego", x: 1680, y: 1480, w: 176, h: 156, tit: "LEGO STORE", cartelBg: "#eab308", cartelTxt: "#0f172a", paredIn: "#fef9c3", pisoIn: "#a16207", jefe: "Constructor LEGO", ropaJefe: 3, iqJefe: 118, tiendaMuebles: true, msgJefe: "¡Pulsa [B] para comprar muebles y decorar tu Casa! 🧱" },
+  { id: "panaderia", x: 680, y: 1220, w: 168, h: 154, tit: "PANADERÍA SOL", cartelBg: "#d97706", cartelTxt: "#fffbeb", paredIn: "#fef3c7", pisoIn: "#92400e", jefe: "Panadera Clara", ropaJefe: 3, iqJefe: 108, msgJefe: "¡Pulsa [Enter] o [C] para comer pan caliente! 🥐" },
+  { id: "floreria", x: 1960, y: 1220, w: 168, h: 154, tit: "FLORERÍA LUNA", cartelBg: "#db2777", cartelTxt: "#fdf2f8", paredIn: "#fce7f3", pisoIn: "#831843", jefe: "Florista Luna", ropaJefe: 4, iqJefe: 105, msgJefe: "¡Qué bonito día en NPC Town! ¿Te gustan las flores? 🌸" }
 );
 
 const npcs = Array.of(
-  { nom: "Mateo (Genio)", iq: 165, x: 1360, y: 980, vx: -0.35, dir: -1, pose: 0, cara: 1, item: 0, av: { piel: 0, peloCol: 6, peloEst: 3, ojos: 2, ropa: 4, pant: 1, acc: 2 }, personalidad: "El habitante más inteligente de NPC Town, genio matemático y científico", bando: "Mente Brillante del pueblo", opinion: "Con su IQ de 165 siempre resuelve cualquier cálculo o pregunta difícil con exactitud", pregunta: "¡Hola! Soy Mateo (IQ 165) 🧠 Pregúntame matemáticas o ciencia", chat: "", chatT: 0, pago: false },
-  { nom: "Valeria", iq: 142, x: 1050, y: 1250, vx: 0.35, dir: 1, pose: 0, cara: 1, item: 2, av: { piel: 2, peloCol: 2, peloEst: 3, ojos: 1, ropa: 4, pant: 1, acc: 2 }, personalidad: "Súper inteligente, genio de los números y la lectura", bando: "Estudiosa del parque", opinion: "Le encanta resolver sumas, multiplicaciones y acertijos al instante", pregunta: "¡Hola! Soy Valeria (IQ 142) 📚 Pregúntame cualquier cuenta matemática", chat: "", chatT: 0, pago: false },
+  { nom: "Mateo (Genio)", iq: 165, x: 1360, y: 980, vx: -0.35, dir: -1, pose: 0, cara: 1, item: 0, av: { piel: 0, peloCol: 6, peloEst: 3, ojos: 2, ropa: 4, pant: 1, acc: 2 }, personalidad: "El habitante más inteligente de NPC Town, genio matemático y científico", bando: "Mente Brillante del pueblo", opinion: "Con su IQ de 165 resuelve raíces cuadradas, potencias y cualquier cálculo al instante", pregunta: "¡Hola! Soy Mateo (IQ 165) 🧠 Pregúntame raíces, sumas o ciencia", chat: "", chatT: 0, pago: false },
+  { nom: "Valeria", iq: 142, x: 1050, y: 1250, vx: 0.35, dir: 1, pose: 0, cara: 1, item: 2, av: { piel: 2, peloCol: 2, peloEst: 3, ojos: 1, ropa: 4, pant: 1, acc: 2 }, personalidad: "Súper inteligente, genio de los números y la lectura", bando: "Estudiosa del parque", opinion: "Le encanta resolver raíces, multiplicaciones y acertijos al instante", pregunta: "¡Hola! Soy Valeria (IQ 142) 📚 Pregúntame cualquier cuenta o raíz", chat: "", chatT: 0, pago: false },
   { nom: "Luna (Vecina)", iq: 102, x: 1300, y: 650, vx: 0.4, dir: 1, pose: 0, cara: 1, item: 3, av: { piel: 0, peloCol: 4, peloEst: 1, ojos: 3, ropa: 7, pant: 3, acc: 4 }, personalidad: "Dulce y soñadora, pero se distrae con las nubes y falla cuentas difíciles", bando: "Vecina pacifista de la plaza", opinion: "Prefiere las flores a las matemáticas y a veces duda sumando", pregunta: "¡Hola! Qué lindo día junto a la fuente ✨ Escríbeme algo 💬", chat: "", chatT: 0, pago: false },
   { nom: "Leo (Vecino)", iq: 84, x: 1340, y: 1020, vx: -0.45, dir: -1, pose: 0, cara: 0, item: 0, av: { piel: 1, peloCol: 0, peloEst: 4, ojos: 2, ropa: 2, pant: 0, acc: 1 }, personalidad: "Aventurero y despistado, responde rápido sin pensar y se equivoca en cálculos", bando: "Explorador de NPC Town", opinion: "A veces dice que 2+2 da 5 por responder apurado", pregunta: "¡Ey vecino! Ya viste tu casa al sur? Pulsa [H] para entrar 🏠", chat: "", chatT: 0, pago: false },
   { nom: "Tomás", iq: 125, x: 1580, y: 1250, vx: -0.35, dir: -1, pose: 0, cara: 0, item: 1, av: { piel: 3, peloCol: 1, peloEst: 0, ojos: 5, ropa: 3, pant: 2, acc: 0 }, personalidad: "Comerciante astuto, muy bueno contando dinero y precios", bando: "Comerciante independiente", opinion: "Sabe calcular muy bien porque siempre cuenta monedas", pregunta: "Habla con los vecinos para ganar +$50 y comprar en IKEA 💰", chat: "", chatT: 0, pago: false },
@@ -93,7 +96,20 @@ function elegirNumeroRango(texto) {
 }
 
 function calcularMateTexto(texto) {
-  const limpio = texto.toLowerCase().replace(/más|mas/g, "+").replace(/menos/g, "-").replace(/por|x/g, "*").replace(/entre|dividido/g, "/");
+  const t = texto.toLowerCase();
+  const raiz = t.match(/ra[ií]z(?:\s+cuadrada)?\s+(?:de\s+)?(\d+(?:\.\d+)?)/);
+  if (raiz) {
+    const n = Number(raiz[1]);
+    const res = Math.round(Math.sqrt(n) * 1000) / 1000;
+    return { expr: `√${n}`, res };
+  }
+  const pot = t.match(/(\d+(?:\.\d+)?)\s*(?:\^|elevado\s+a|al\s+cuadrado|al\s+cubo)\s*(\d+)?/);
+  if (pot) {
+    const a = Number(pot[1]);
+    const exp = t.includes("cubo") ? 3 : (pot[2] ? Number(pot[2]) : 2);
+    return { expr: `${a}^${exp}`, res: Math.pow(a, exp) };
+  }
+  const limpio = t.replace(/más|mas/g, "+").replace(/menos/g, "-").replace(/por|x/g, "*").replace(/entre|dividido/g, "/");
   const m = limpio.match(/(\d+(?:\.\d+)?)\s*([+\-*/])\s*(\d+(?:\.\d+)?)/);
   if (!m) return null;
   const a = Number(m[1]), op = m[2], b = Number(m[3]);
@@ -106,17 +122,18 @@ function respuestaLocalNPC(npc, textoJugador) {
   if (azar) return `🎲 ¡Del ${azar.min} al ${azar.max} elijo el ${azar.elegido}! ✨`;
   const mate = calcularMateTexto(textoJugador);
   if (mate) {
-    if (npc.iq >= 130) return `¡Fácil! ${mate.expr} = ${mate.res} (IQ ${npc.iq}) 🧠✨`;
-    if (npc.iq >= 100) return `Mmm creo que ${mate.expr} da ${mate.res}... ¿o no? 🤔`;
-    const equivocado = typeof mate.res === "number" ? mate.res + 3 : 7;
-    return `¡Súper fácil! Da ${equivocado}... espera, ¿me equivoqué? 😅`;
+    if (npc.iq >= 130) return `¡Elemental! ${mate.expr} = ${mate.res} (IQ ${npc.iq}) 🧠✨`;
+    if (npc.iq >= 100) return `Mmm creo que ${mate.expr} es ${mate.res}... ¿o no? 🤔`;
+    const equivocado = typeof mate.res === "number" ? Math.round(mate.res + 3) : 7;
+    return `¡Fácil! Da ${equivocado}... espera, ¿me equivoqué? 😅`;
   }
   const t = textoJugador.toLowerCase();
   if (t.includes("hola") || t.includes("buenas") || t.includes("hey")) return `¡Hola ${myName}! ${npc.opinion.split(".")[0]} 😊`;
-  if (t.includes("coca")) return npc.nom === "Pepsi" ? "¡Traición! 😭 Prueba una Pepsi 💙" : "¡Esooo! Coca-Cola manda 🥤✨";
-  if (t.includes("pepsi")) return npc.nom === "Coca-Cola" ? "¡Nooo! 😱 Coca-Cola es mejor ❤️" : "¡Team Pepsi al poder! 💙";
-  if (t.includes("play")) return npc.nom === "Xbox" ? "¡Xbox Game Pass le gana! 💚" : "¡Arriba PlayStation! 🎮💙";
-  if (t.includes("xbox")) return npc.nom === "PlayStation" ? "¡PlayStation tiene mejores juegos! 🎮" : "¡Aguante Xbox! 💚";
+  if (t.includes("pepsi") && t.includes("coca")) return npc.nom.includes("Pepsi") ? "¡Eso es! Pepsi manda al 100 % 💙🔥" : "¡Ni loco! Coca-Cola es la reina ❤️🥤";
+  if (t.includes("coca")) return npc.nom.includes("Pepsi") ? "¡Traición! 😭 Prueba una Pepsi 💙" : "¡Esooo! Coca-Cola manda 🥤✨";
+  if (t.includes("pepsi")) return npc.nom.includes("Coca-Cola") ? "¡Nooo! 😱 Coca-Cola es mejor ❤️" : "¡Team Pepsi al poder! 💙";
+  if (t.includes("play")) return npc.nom.includes("Xbox") ? "¡Xbox Game Pass le gana! 💚" : "¡Arriba PlayStation! 🎮💙";
+  if (t.includes("xbox")) return npc.nom.includes("PlayStation") ? "¡PlayStation tiene mejores juegos! 🎮" : "¡Aguante Xbox! 💚";
   return `¡Qué buena charla, ${myName}! (${npc.bando}) ✨`;
 }
 
@@ -126,12 +143,12 @@ async function preguntarIANPC(npc, textoJugador) {
     : npc.iq >= 125 ? "Eres muy inteligente (IQ " + npc.iq + "), respondes con claridad."
     : "Tienes un IQ de " + npc.iq + ", así que si te hacen una pregunta difícil te equivocas o dudas de forma graciosa.";
   const prompt = `Eres ${npc.nom} en NPC Town. IQ: ${npc.iq}. ${nivel} Personalidad: ${npc.personalidad}. Bando: ${npc.bando}. Opinión: ${npc.opinion}. El jugador ${myName} dice: "${textoJugador}". Responde en español en primera persona, máximo 11 palabras y 1 emoji.`;
-  const url = "https://pollinations.ai" + encodeURIComponent(prompt) + "?model=openai";
+  const apiIA = "https://pollinations.ai" + encodeURIComponent(prompt) + "?model=openai&seed=" + Math.floor(Math.random() * 9999);
   try {
-    const res = await fetch(url);
+    const res = await fetch(apiIA);
     if (!res.ok) throw new Error("offline");
     const txt = (await res.text()).trim().replace(/^["']|["']$/g, "");
-    return txt.slice(0, 78) || respuestaLocalNPC(npc, textoJugador);
+    return txt.slice(0, 82) || respuestaLocalNPC(npc, textoJugador);
   } catch (_) {
     return respuestaLocalNPC(npc, textoJugador);
   }

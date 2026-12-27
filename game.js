@@ -99,7 +99,6 @@ btnPlayNow.onclick = () => { myName = startName.value.trim() || "Vecino"; enMenu
 document.getElementById("btnServers").onclick = () => { enMenu = true; renderListaServidores(); startOverlay.classList.remove("hidden"); };
 const avisar = txt => { state.noti = txt; state.notiT = 130; };
 
-// Lógica del Celular NexoTel 5G (Contactos IA + Minijuego + Mascota)
 const phoneModal = document.getElementById("phoneModal");
 const phoneContactSel = document.getElementById("phoneContactSel");
 const phoneMsgs = document.getElementById("phoneMsgs");
@@ -136,8 +135,26 @@ const enviarMsgCelular = () => {
   const npc = npcs.at(idx);
   const lista = historialCel.get(idx);
   lista.push({ de: "yo", txt });
-  lista.push({ de: "npc", txt: "💭 Escribiendo..." });
   phoneInput.value = "";
+  const low = txt.toLowerCase();
+  const esPedido = /delivery|traeme|tráeme|manda|envia|envía|quiero|pido|pan|croissant|cafe|café|pepsi|coca|helado/.test(low);
+  if (esPedido) {
+    const prod = low.includes("pepsi") ? 6 : low.includes("coca") ? 5 : (low.includes("cafe") || low.includes("café")) ? 1 : low.includes("helado") ? 2 : 4;
+    const trabaja = /pepsi|coca|sofía|sofia|tomás|tomas/.test(npc.nom.toLowerCase());
+    npc.enCasa = false;
+    npc.deliveryProd = prod;
+    npc.reunirT = 600;
+    npc.chat = trabaja ? "🛵 ¡Llevando delivery!" : "😒 Gastando $3 por tu culpa...";
+    npc.chatT = 220;
+    const msgResp = trabaja
+      ? `🛵 ¡Pedido recibido, ${myName}! Voy corriendo a llevártelo 💨`
+      : `😒 Ya te la compro... por tu culpa gastaré 3 dólares 💸`;
+    lista.push({ de: "npc", txt: msgResp });
+    renderPhoneChat();
+    avisar(trabaja ? `🛵 ¡${npc.nom} va en camino con tu delivery!` : `💸 ${npc.nom} fue a comprártelo refunfuñando...`);
+    return;
+  }
+  lista.push({ de: "npc", txt: "💭 Escribiendo..." });
   renderPhoneChat();
   preguntarIANPC(npc, txt).then(resp => {
     lista.pop();
@@ -453,9 +470,20 @@ function loop() {
       if (n.chatT > 0) n.chatT--;
       if (n.reunirT > 0) {
         n.reunirT--;
-        const dx = n.metaX - n.x, dy = n.metaY - n.y, dist = Math.hypot(dx, dy);
-        if (dist > 6) { n.x += (dx / dist) * 2.1; n.y += (dy / dist) * 2.1; n.dir = dx >= 0 ? 1 : -1; }
-        else { n.dir = state.px >= n.x ? 1 : -1; }
+        const tx = n.deliveryProd ? state.px + 22 : n.metaX;
+        const ty = n.deliveryProd ? state.py : n.metaY;
+        const dx = tx - n.x, dy = ty - n.y, dist = Math.hypot(dx, dy);
+        if (dist > 10) {
+          const vel = n.deliveryProd ? 3.2 : 2.1;
+          n.x += (dx / dist) * vel; n.y += (dy / dist) * vel; n.dir = dx >= 0 ? 1 : -1;
+        } else {
+          n.dir = state.px >= n.x ? 1 : -1;
+          if (n.deliveryProd) {
+            state.item = n.deliveryProd; state.comiendoT = 65; state.dinero = Math.max(0, state.dinero - 15); guardarProgreso();
+            n.chat = "📦 ¡Aquí tienes tu delivery! 😋"; n.chatT = 180; n.deliveryProd = 0; n.reunirT = 0; nota(783.99, 0.25);
+            avisar(`📦 ¡${n.nom} te entregó tu pedido! (-$15)`);
+          }
+        }
       } else if (!n.yendoACasa) {
         n.x += n.vx; if (n.x < 380 || n.x > 2300 || bloq(n.x, n.y)) n.vx *= -1; n.dir = n.vx >= 0 ? 1 : -1;
         if (Math.hypot(state.px - n.x, state.py - n.y) < 44 && n.chatT === 0) { n.chat = n.pregunta; n.chatT = 180; n.dir = state.px >= n.x ? 1 : -1; if (!n.pago) { n.pago = true; state.dinero += 50; guardarProgreso(); avisar(`💰 +$50 por hablar con ${n.nom}`); } }

@@ -93,16 +93,7 @@ const renderListaServidores = () => {
 renderListaServidores();
 setInterval(() => { if (enMenu) renderListaServidores(); }, 1500);
 startName.addEventListener("input", () => { myName = startName.value.trim() || "Vecino"; });
-const newsModal = document.getElementById("newsModal");
-const btnNewsCorner = document.getElementById("btnNewsCorner");
-document.getElementById("btnCloseNews").onclick = () => { newsModal.classList.add("hidden"); btnNewsCorner.classList.remove("hidden"); };
-btnNewsCorner.onclick = () => { newsModal.classList.remove("hidden"); };
-btnPlayNow.onclick = () => {
-  myName = startName.value.trim() || "Vecino";
-  enMenu = false;
-  startOverlay.classList.add("hidden");
-  newsModal.classList.remove("hidden");
-};
+btnPlayNow.onclick = () => { myName = startName.value.trim() || "Vecino"; enMenu = false; startOverlay.classList.add("hidden"); };
 document.getElementById("btnServers").onclick = () => { enMenu = true; renderListaServidores(); startOverlay.classList.remove("hidden"); };
 const avisar = txt => { state.noti = txt; state.notiT = 130; };
 const fuentes = Array.of({ x: 1320, y: 610, r: 34 }, { x: 1020, y: 1260, r: 28 });

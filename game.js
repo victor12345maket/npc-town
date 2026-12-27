@@ -112,11 +112,7 @@ const comerAlgo = () => {
     if (state.item === 0) state.item = 4;
     state.msg = state.item === 1 ? "☕ ¡Rico café!" : state.item === 2 ? "🍨 ¡Rico helado!" : state.item === 5 ? "🥤 ¡Coca-Cola fría!" : state.item === 6 ? "💙 ¡Pepsi fría!" : "🥐 ¡Rico croissant!";
   }
-  state.comiendoT = 55;
-  state.msgT = 120;
-  state.dinero += 10;
-  nota(659.25, 0.2);
-  guardarProgreso();
+  state.comiendoT = 55; state.msgT = 120; state.dinero += 10; nota(659.25, 0.2); guardarProgreso();
 };
 window.addEventListener("keydown", e => {
   if (enMenu || document.activeElement === chatInput || document.activeElement === startName) {
@@ -148,7 +144,7 @@ const enviarChat = () => {
       });
     } else {
       const realesOnline = 1 + remotos.size;
-      const activos = npcs.slice(0, Math.max(0, 11 - realesOnline));
+      const activos = npcs.slice(0, Math.max(0, 11 - realesOnline)).filter(n => !n.enCasa);
       const esTodos = low.includes("todos");
       const nombrados = activos.filter(n => {
         const base = n.nom.split("(")[0].trim().toLowerCase();
@@ -264,6 +260,18 @@ function loop() {
     const delta = edDelta || (izq ? -1 : (der ? 1 : 0));
     if (delta !== 0 && state.cd === 0) { const k = campos.at(state.edRow), l = listas.at(state.edRow).length; Reflect.set(state.av, k, (Reflect.get(state.av, k) + delta + l) % l); guardarProgreso(); state.cd = 10; edDelta = 0; }
   }
+  npcs.forEach(n => {
+    const casaPropia = edif.find(e => e.id.startsWith("casa") && e.jefe.toLowerCase().startsWith(n.nom.split("(")[0].trim().toLowerCase()));
+    if (casaPropia) {
+      if (n.cicloCasa === undefined) { n.cicloCasa = 0; n.enCasa = false; }
+      n.cicloCasa++;
+      if (!n.enCasa && n.cicloCasa > 850 && state.interior?.id !== casaPropia.id) {
+        n.enCasa = true; n.cicloCasa = 0; casaPropia.jx = 384; casaPropia.jy = 240;
+      } else if (n.enCasa && n.cicloCasa > 750 && state.interior?.id !== casaPropia.id) {
+        n.enCasa = false; n.cicloCasa = 0; n.x = casaPropia.x; n.y = casaPropia.y + 24; n.chat = "¡Salí a pasear! ☀️"; n.chatT = 140;
+      }
+    }
+  });
   if (state.interior && !state.editor) {
     const loc = state.interior;
     if (!state.modoTienda) {
@@ -295,7 +303,22 @@ function loop() {
       }
     } else {
       drawInteriorTiendaHD(ctx, loc);
-      drawHumano64(ctx, 384, 210, 210, 0, 1, 0, { piel: 1, peloCol: 1, peloEst: 0, ojos: 1, ropa: loc.ropaJefe, pant: 1, acc: 2 }, loc.jefe, loc.msgJefe, 0, 1, 0, true, 1, false);
+      const dueno = npcs.find(n => loc.jefe.toLowerCase().startsWith(n.nom.split("(")[0].trim().toLowerCase()));
+      const avJefe = dueno ? dueno.av : { piel: 1, peloCol: 1, peloEst: 0, ojos: 1, ropa: loc.ropaJefe, pant: 1, acc: 2 };
+      const esCasaVecino = loc.id.startsWith("casa");
+      if (esCasaVecino) {
+        if (!loc.jx) { loc.jx = 384; loc.jy = 240; loc.jvx = 0.85; loc.jdir = 1; }
+        loc.jx += loc.jvx;
+        if (loc.jx < 250 || loc.jx > 465) { loc.jvx *= -1; loc.jdir = loc.jvx >= 0 ? 1 : -1; }
+      }
+      const jx = esCasaVecino ? Math.round(loc.jx) : 384;
+      const jy = esCasaVecino ? loc.jy : 210;
+      const jdir = esCasaVecino ? loc.jdir : 1;
+      const jwalk = esCasaVecino ? state.t * 4 : 0;
+      if (!esCasaVecino || !dueno || dueno.enCasa || state.interior?.id === loc.id) {
+        if (dueno) dueno.enCasa = true;
+        drawHumano64(ctx, jx, jy, jy, 0, jdir, jwalk, avJefe, loc.jefe, loc.msgJefe, 0, 1, 0, true, 1, false);
+      }
       drawHumano64(ctx, Math.round(state.ix), Math.round(state.iy - state.pz), Math.round(state.iy), state.pz, state.dir, state.walk, state.av, myName, state.msgT > 0 ? state.msg : "", state.pose, state.cara, state.item, false, 1, state.comiendoT > 0);
       if (loc.tiendaMuebles && state.modoTienda) {
         ctx.fillStyle = "rgba(15, 23, 42, 0.95)"; ctx.fillRect(155, 68, 458, 296); ctx.strokeStyle = "#facc15"; ctx.strokeRect(155, 68, 458, 296);
@@ -314,7 +337,7 @@ function loop() {
     if (getK(" ") && state.pz === 0) { state.vz = 5.5; state.pose = 0; }
     if (state.pz > 0 || state.vz > 0) { state.pz += state.vz; state.vz -= 0.38; if (state.pz <= 0) { state.pz = 0; state.vz = 0; } }
     const ahora = Date.now(); remotos.forEach((v, id) => { if (ahora - v.ts > 4000) remotos.delete(id); });
-    const realesOnline = 1 + remotos.size, npcsActivos = npcs.slice(0, Math.max(0, 11 - realesOnline));
+    const realesOnline = 1 + remotos.size, npcsActivos = npcs.slice(0, Math.max(0, 11 - realesOnline)).filter(n => !n.enCasa);
     netBadge.textContent = realesOnline === 1 ? `Srv #${srvActual} · 1 Jugador (${npcsActivos.length} NPCs)` : `Srv #${srvActual} · ${realesOnline} Jugadores`;
     npcsActivos.forEach(n => {
       if (n.chatT > 0) n.chatT--;

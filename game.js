@@ -380,8 +380,10 @@ function loop() {
     if (delta !== 0 && state.cd === 0) { const k = campos.at(state.edRow), l = listas.at(state.edRow).length; Reflect.set(state.av, k, (Reflect.get(state.av, k) + delta + l) % l); guardarProgreso(); state.cd = 10; edDelta = 0; }
   }
   npcs.forEach(n => {
+    if (n.chatT > 0) n.chatT--;
+    // 1. Ciclo natural de entrar/salir de casa propia
     const casaPropia = edif.find(e => e.id.startsWith("casa") && e.jefe.toLowerCase().startsWith(n.nom.split("(")[0].trim().toLowerCase()));
-    if (casaPropia) {
+    if (casaPropia && !n.deliveryProd) {
       if (n.cicloCasa === undefined) { n.cicloCasa = 0; n.enCasa = false; n.yendoACasa = false; }
       n.cicloCasa++;
       if (!n.enCasa && n.cicloCasa > 900) n.yendoACasa = true;
@@ -398,7 +400,68 @@ function loop() {
         } else { n.enCasa = false; n.cicloCasa = 0; n.x = casaPropia.x; n.y = casaPropia.y + 22; }
       }
     }
+    // 2. Delivery realista (va a tienda -> desaparece dentro -> sale con producto -> entrega afuera o dentro de tu casa)
+    if (n.deliveryProd) {
+      if (n.deliveryFase === "tienda") {
+        const t = n.deliveryTienda;
+        const dx = t.x - n.x, dy = (t.y + 16) - n.y, d = Math.hypot(dx, dy);
+        if (d > 10) { n.x += (dx / d) * 3.1; n.y += (dy / d) * 3.1; n.dir = dx >= 0 ? 1 : -1; }
+        else { n.enCasa = true; n.deliveryFase = "comprando"; n.buyT = 95; n.x = t.x; n.y = t.y + 20; }
+      } else if (n.deliveryFase === "comprando") {
+        n.buyT--;
+        if (n.buyT <= 0) {
+          n.enCasa = false; n.item = n.deliveryProd; n.deliveryFase = "entregar";
+          n.chat = "📦 ¡Ya lo compré, voy volando! 💨"; n.chatT = 160;
+        }
+      } else if (n.deliveryFase === "entregar") {
+        const dest = n.deliveryDest;
+        const tx = dest ? dest.x : (state.interior?.esCasa ? casaJugadorEdif.x : state.px + 22);
+        const ty = dest ? dest.y : (state.interior?.esCasa ? casaJugadorEdif.y + 16 : state.py);
+        const dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy);
+        if (d > 10) { n.x += (dx / d) * 3.2; n.y += (dy / d) * 3.2; n.dir = dx >= 0 ? 1 : -1; }
+        else if (!dest && state.interior?.esCasa) {
+          n.enCasa = true; n.deliveryFase = "enCasaJugador"; n.inX = 384; n.inY = 345;
+          n.chat = "🚪 ¡Permiso, traje tu delivery!"; n.chatT = 180;
+        } else {
+          if (!dest) {
+            state.item = n.deliveryProd; state.comiendoT = 65; state.dinero = Math.max(0, state.dinero - 15); guardarProgreso();
+            avisar(`📦 ¡${n.nom} te entregó tu pedido! (-$15)`);
+          } else {
+            dest.item = n.deliveryProd; dest.chat = "😋 ¡Gracias por el delivery!"; dest.chatT = 160;
+          }
+          n.chat = "📦 ¡Entregado! Buen provecho 😋"; n.chatT = 170; n.item = 0; n.deliveryProd = 0; n.reunirT = 0;
+        }
+      } else if (n.deliveryFase === "enCasaJugador") {
+        if (!state.interior?.esCasa) {
+          n.enCasa = false; n.x = casaJugadorEdif.x; n.y = casaJugadorEdif.y + 22; n.deliveryFase = "entregar";
+        } else {
+          const dx = (state.ix + 24) - n.inX, dy = state.iy - n.inY, d = Math.hypot(dx, dy);
+          if (d > 8) { n.inX += (dx / d) * 2.4; n.inY += (dy / d) * 2.4; n.dir = dx >= 0 ? 1 : -1; }
+          else {
+            state.item = n.deliveryProd; state.comiendoT = 65; state.dinero = Math.max(0, state.dinero - 15); guardarProgreso();
+            n.chat = "📦 ¡Aquí tienes hasta tu sala! 😋"; n.chatT = 160; n.item = 0; n.deliveryProd = 0; n.deliveryFase = "saliendoCasa";
+            nota(783.99, 0.25); avisar(`📦 ¡${n.nom} entró a tu casa a entregártelo!`);
+          }
+        }
+      } else if (n.deliveryFase === "saliendoCasa") {
+        const dx = 384 - n.inX, dy = 352 - n.inY, d = Math.hypot(dx, dy);
+        if (state.interior?.esCasa && d > 8) { n.inX += (dx / d) * 2.2; n.inY += (dy / d) * 2.2; }
+        else { n.enCasa = false; n.deliveryFase = null; n.x = casaJugadorEdif.x; n.y = casaJugadorEdif.y + 22; }
+      }
+    }
   });
+  // Extra: cada ~18 segundos un vecino le pide delivery a otro por el pueblo
+  if (Math.round(state.t * 20) % 1100 === 550) {
+    const libres = npcs.filter(n => !n.enCasa && !n.deliveryProd && !n.yendoACasa);
+    if (libres.length >= 2) {
+      const rep = libres.at(0), cli = libres.at(1);
+      const prods = Array.of({ p: 5, t: "cocacola" }, { p: 6, t: "pepsi" }, { p: 1, t: "starbucks" }, { p: 4, t: "panaderia" });
+      const el = prods.at(Math.floor(Math.random() * prods.length));
+      rep.deliveryProd = el.p; rep.deliveryFase = "tienda"; rep.deliveryTienda = edif.find(e => e.id === el.t); rep.deliveryDest = cli;
+      rep.chat = `🛵 ¡Llevando pedido a ${cli.nom.split("(")[0].trim()}!`; rep.chatT = 180;
+    }
+  }
+
   if (state.interior && !state.editor) {
     const loc = state.interior;
     if (!state.modoTienda) {
@@ -425,6 +488,9 @@ function loop() {
       state.mueblesCasa.filter(m => m.id === "alfombra").forEach(m => drawMuebleCasa(ctx, m));
       state.mueblesCasa.filter(m => m.id !== "alfombra").forEach(m => drawMuebleCasa(ctx, m));
       drawMascota(ctx, state.petTipo, Math.round(state.ipetX), Math.round(state.ipetY), state.petDir, state.petWalk);
+            npcs.filter(n => n.deliveryFase === "enCasaJugador" || n.deliveryFase === "saliendoCasa").forEach(rep => {
+        drawHumano64(ctx, Math.round(rep.inX), Math.round(rep.inY), Math.round(rep.inY), 0, rep.dir, state.t * 4, rep.av, rep.nom, rep.chatT > 0 ? rep.chat : "", 0, 1, rep.item, true, 1, false);
+      });
       drawHumano64(ctx, Math.round(state.ix), Math.round(state.iy - state.pz), Math.round(state.iy), state.pz, state.dir, state.walk, state.av, myName, state.msgT > 0 ? state.msg : "", state.pose, state.cara, state.item, false, 1, state.comiendoT > 0);
       if (state.modoConstruir) {
         ctx.fillStyle = "rgba(15, 23, 42, 0.92)"; ctx.fillRect(140, 12, 488, 52); ctx.strokeStyle = "#38bdf8"; ctx.strokeRect(140, 12, 488, 52);

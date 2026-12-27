@@ -3,7 +3,7 @@ const ctx = canvas.getContext("2d");
 const W = 768, H = 432;
 ctx.imageSmoothingEnabled = false;
 const myId = "N-" + Math.floor(1000 + Math.random() * 9000);
-let myName = "Vecino_" + myId.slice(2);f
+let myName = "Vecino_" + myId.slice(2);
 let srvActual = 1;
 let enMenu = true;
 const remotos = new Map();

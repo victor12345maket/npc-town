@@ -81,6 +81,24 @@ function drawComidaDetallada(ctx, tipo, x, y) {
 
 function drawInteriorTiendaHD(ctx, loc) {
   const px = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
+  if (loc.id.startsWith("casa")) {
+    px(140, 70, 488, 75, loc.paredIn); px(140, 132, 488, 13, "#78350f");
+    px(140, 145, 488, 230, loc.pisoIn);
+    for (let py = 160; py < 370; py += 16) px(140, py, 488, 2, "rgba(0,0,0,0.12)");
+    Array.of(195, 525).forEach(vx => { px(vx, 84, 50, 38, "#451a03"); px(vx + 3, 87, 44, 32, "#bae6fd"); px(vx + 24, 87, 2, 32, "#451a03"); });
+    drawMuebleCasa(ctx, { id: "alfombra", x: 384, y: 275, rot: 0 });
+    drawMuebleCasa(ctx, { id: "cama", x: 195, y: 205, rot: 0 });
+    drawMuebleCasa(ctx, { id: "librero", x: 270, y: 165, rot: 0 });
+    drawMuebleCasa(ctx, { id: "librero", x: 498, y: 165, rot: 0 });
+    drawMuebleCasa(ctx, { id: "sofa", x: 565, y: 230, rot: 1 });
+    drawMuebleCasa(ctx, { id: "mesa", x: 515, y: 245, rot: 0 });
+    drawMuebleCasa(ctx, { id: "planta", x: 168, y: 335, rot: 0 });
+    drawMuebleCasa(ctx, { id: "planta", x: 600, y: 335, rot: 0 });
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2; ctx.strokeRect(140, 70, 488, 305);
+    px(254, 80, 260, 28, loc.cartelBg); ctx.fillStyle = loc.cartelTxt; ctx.font = "bold 14px monospace"; ctx.fillText(loc.tit, 384 - loc.tit.length * 4.2, 99);
+    px(350, 342, 68, 30, "#dc2626"); ctx.fillStyle = "#fef08a"; ctx.font = "bold 9px monospace"; ctx.fillText("SALIDA ↓", 360, 360);
+    return;
+  }
   px(140, 70, 488, 75, loc.paredIn); px(140, 130, 488, 15, "#78350f");
   Array.of(175, 545).forEach(vx => {
     px(vx, 84, 52, 40, "#451a03"); px(vx + 3, 87, 46, 34, "#bae6fd");
@@ -173,6 +191,7 @@ function drawDecoracionMundo(ctx, tipo, sx, sy, extra) {
     const d = extra >= 0 ? 1 : -1;
     px(-1, -4, 2, 4, "#334155"); px(2, -4, 2, 4, "#334155");
     px(-5, -11, 11, 8, "#334155"); px(-4, -10, 9, 6, "#475569");
+    px(-2, -8, 2, 2, "#cbd5e1"); px(1, -7, 2, 2, "#cbd5e1");
     px(-3, -11, 7, 3, "#dc2626"); px(d > 0 ? 1 : -5, -15, 7, 6, "#3b82f6");
     px(d > 0 ? 7 : -9, -13, 4, 2, "#f87171"); px(d > 0 ? -11 : 5, -14, 6, 3, "#1e293b");
   }
@@ -208,14 +227,34 @@ function drawFondoMundoHD(ctx, W, H, cx, cy, fuentes) {
   ctx.fillStyle = "#fde047";
   for (let rx = Math.floor(cx / 64) * 64; rx < cx + W; rx += 64) ctx.fillRect(Math.round(rx - cx), yAcera + 104, 30, 3);
   ctx.fillStyle = "#d4b48c"; ctx.fillRect(Math.round(300 - cx), yAcera + 150, 2120, 32);
+
+  const animAgua = Math.floor(Date.now() / 180) % 2;
   fuentes.forEach(f => {
     const sx = Math.round(f.x - cx), sy = Math.round(f.y - cy);
-    if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) return;
-    ctx.fillStyle = "#64748b"; ctx.beginPath(); ctx.arc(sx, sy, f.r + 4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#0ea5e9"; ctx.beginPath(); ctx.arc(sx, sy, f.r, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#7dd3fc"; ctx.beginPath(); ctx.arc(sx - 5, sy - 5, f.r * 0.55, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#e0f2fe"; ctx.beginPath(); ctx.arc(sx - 8, sy - 8, f.r * 0.25, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#f8fafc"; ctx.fillRect(sx - 6, sy - 14, 12, 14);
+    if (sx < -80 || sx > W + 80 || sy < -80 || sy > H + 80) return;
+    ctx.fillStyle = "rgba(30, 27, 75, 0.25)";
+    ctx.beginPath(); ctx.ellipse(sx, sy + 4, f.r + 9, (f.r + 9) * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#475569";
+    ctx.beginPath(); ctx.ellipse(sx, sy, f.r + 7, (f.r + 7) * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#94a3b8";
+    ctx.beginPath(); ctx.ellipse(sx, sy - 1, f.r + 5, (f.r + 5) * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#0284c7";
+    ctx.beginPath(); ctx.ellipse(sx, sy, f.r, f.r * 0.68, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath(); ctx.ellipse(sx, sy + 1, f.r * 0.76, f.r * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(sx, sy + 2, f.r * (animAgua ? 0.55 : 0.42), f.r * (animAgua ? 0.34 : 0.25), 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#64748b"; ctx.fillRect(sx - 8, sy - 8, 16, 10);
+    ctx.fillStyle = "#cbd5e1"; ctx.fillRect(sx - 12, sy - 10, 24, 4);
+    ctx.fillStyle = "#94a3b8"; ctx.fillRect(sx - 5, sy - 22, 10, 12);
+    ctx.fillStyle = "#f1f5f9"; ctx.fillRect(sx - 8, sy - 24, 16, 4);
+    ctx.fillStyle = "#bae6fd";
+    ctx.fillRect(sx - 2, sy - 31 - animAgua * 2, 4, 7);
+    ctx.fillRect(sx - 10, sy - 21 + animAgua * 2, 2, 11);
+    ctx.fillRect(sx + 8, sy - 21 + (1 - animAgua) * 2, 2, 11);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(sx - 11, sy - 10, 4, 2);
+    ctx.fillRect(sx + 7, sy - 10, 4, 2);
   });
 }
 

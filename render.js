@@ -359,3 +359,43 @@ function drawHumano64(ctx, sx, sy, sySuelo, z, dir, wph, avObj, nom, chatTxt, po
     }
   }
 }
+function drawMascota(ctx, tipo, sx, sy, dir, walk) {
+  if (!tipo) return;
+  const px = (rx, ry, rw, rh, col) => { ctx.fillStyle = col; ctx.fillRect(sx + rx, sy + ry, rw, rh); };
+  const paso = Math.round(Math.sin(walk * 1.4) * 2);
+  ctx.fillStyle = "rgba(30, 27, 75, 0.24)";
+  ctx.beginPath(); ctx.ellipse(sx, sy, 8, 3, 0, 0, Math.PI * 2); ctx.fill();
+
+  if (tipo === 1) {
+    // Perrito Toby dorado con orejitas caídas y collar rojo
+    px(-5, -4 + paso, 3, 4, "#92400e"); px(3, -4 - paso, 3, 4, "#92400e");
+    px(-6, -11, 13, 8, "#d97706"); px(-5, -10, 11, 6, "#f59e0b");
+    px(dir > 0 ? 3 : -7, -11, 4, 3, "#dc2626"); // Collar
+    const hx = dir > 0 ? 2 : -9;
+    px(hx, -17, 8, 7, "#f59e0b"); px(hx + 1, -16, 6, 5, "#fbbf24");
+    px(dir > 0 ? hx : hx + 5, -15, 3, 5, "#92400e"); // Oreja caída
+    px(dir > 0 ? hx + 6 : hx + 1, -15, 2, 2, "#1e1b4b"); // Ojo
+    px(dir > 0 ? hx + 7 : hx, -13, 2, 2, "#1e1b4b"); // Nariz
+    px(dir > 0 ? -9 : 7, -13 - paso, 3, 2, "#fbbf24"); // Colita moviéndose
+  } else if (tipo === 2) {
+    // Gatito Michi blanco/gris con orejas puntiagudas y naricita rosa
+    px(-5, -4 + paso, 2, 4, "#64748b"); px(3, -4 - paso, 2, 4, "#64748b");
+    px(-5, -10, 11, 7, "#cbd5e1"); px(-4, -9, 9, 5, "#f8fafc");
+    const hx = dir > 0 ? 2 : -8;
+    px(hx, -16, 7, 6, "#f8fafc");
+    px(hx, -18, 2, 2, "#94a3b8"); px(hx + 5, -18, 2, 2, "#94a3b8"); // Orejitas
+    px(dir > 0 ? hx + 5 : hx + 1, -14, 1, 2, "#0284c7"); // Ojo azul
+    px(dir > 0 ? hx + 6 : hx, -13, 1, 1, "#f472b6"); // Nariz rosa
+    px(dir > 0 ? -9 : 6, -14 + paso, 4, 2, "#94a3b8"); // Cola curva
+  } else if (tipo === 3) {
+    // Dragón Bebé esmeralda con alitas, crestas doradas y llamita
+    px(-5, -4 + paso, 3, 4, "#065f46"); px(3, -4 - paso, 3, 4, "#065f46");
+    px(-6, -12, 13, 9, "#059669"); px(-5, -11, 11, 7, "#10b981");
+    px(-2, -15 - paso, 5, 4, "#6ee7b7"); // Alita
+    const hx = dir > 0 ? 3 : -10;
+    px(hx, -18, 8, 7, "#10b981"); px(hx + 2, -20, 3, 2, "#facc15"); // Cresta dorada
+    px(dir > 0 ? hx + 6 : hx + 1, -16, 2, 2, "#fef08a"); // Ojo brillante
+    px(dir > 0 ? -10 : 7, -11, 4, 3, "#059669"); // Cola dragón
+    if (paso !== 0) px(dir > 0 ? hx + 8 : hx - 3, -14, 3, 2, "#f97316"); // Chispita de fuego
+  }
+}
